@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <link rel="icon" href="data:,">
+    <title>RadishLink · 架构与进度图</title>
+    <style>
+        :root {
+            font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: #1f3430;
+            background: #f4f6f1;
+            --ink: #153c34;
+            --teal: #14695b;
+            --line: #cbd6ce;
+            --muted: #51665c;
+            --paper: #fcfdf8;
+            --mono: "SFMono-Regular", Consolas, monospace;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; }
+        main, header { width: min(1800px, 100%); margin: auto; padding-inline: clamp(14px, 3vw, 52px); }
+        header { display: flex; align-items: center; justify-content: space-between; gap: 1em; min-height: 58px; border-bottom: 1px solid var(--line); }
+        .brand { display: flex; gap: 9px; align-items: center; font-size: 20px; font-weight: 740; color: var(--ink); }
+        .mark { width: 19px; height: 21px; background: var(--teal); border-radius: 3px 10px 10px 3px; position: relative; }
+        .mark::after { content: ""; position: absolute; left: 4px; top: 8px; width: 11px; height: 3px; background: #d9edba; }
+        .date { font-size: 12px; color: var(--muted); }
+        time, .numbers, .stage { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+        .intro, .tools, .bar, nav, .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .intro { justify-content: space-between; align-items: end; padding-block: 22px 17px; }
+        h1, h2, h3, p { margin: 0; }
+        h1 { font-size: clamp(26px, 3vw, 42px); letter-spacing: -.04em; color: var(--ink); }
+        .intro p { margin-top: 7px; color: var(--muted); font-size: 14px; }
+        a { color: var(--teal); text-underline-offset: 3px; }
+        nav { font-size: 13px; gap: 16px; }
+        button, input, select { font: inherit; }
+        button, select { cursor: pointer; }
+        button:disabled { cursor: default; opacity: .45; }
+        :focus-visible { outline: 3px solid #0973a3; outline-offset: 2px; }
+        .tools { gap: 8px; margin-bottom: 12px; font-size: 13px; }
+        .tools input, .tools select, .action { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); padding: 8px 11px; }
+        .tools input { width: min(320px, 100%); }
+        .tools #expand { margin-left: auto; }
+        .action:hover:enabled, .link:hover { background: #e8f1e8; border-color: #88aa98; }
+        .workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(265px, 24vw, 400px); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+        .board { min-width: 0; }
+        .bar { min-height: 44px; padding: 6px 12px; font-size: 13px; border-bottom: 1px solid var(--line); gap: 8px; }
+        .bar strong { color: var(--ink); }
+        #count { margin-right: auto; color: var(--muted); font-size: 12px; }
+        .bar button { padding: 2px 8px; min-height: 28px; }
+        #scale { min-width: 4ch; text-align: center; }
+        #viewport { height: clamp(365px, calc(100dvh - 265px), 1000px); overflow: auto; overscroll-behavior: contain; background-color: #f5f8f2; background-image: radial-gradient(#c7d4c9 .8px, transparent .8px); background-size: 16px 16px; }
+        #tree { display: flex; align-items: center; width: max-content; min-width: 100%; min-height: 100%; padding: 16px 22px; }
+        .limb, .fork { display: flex; align-items: center; }
+        .fork { list-style: none; flex-direction: column; align-items: stretch; padding: 0 0 0 16px; margin: 0; position: relative; }
+        .fork::before, .twig::before { content: ""; position: absolute; width: 16px; top: 50%; left: 0; border-top: 1px solid #94b09d; }
+        .twig { position: relative; padding: 4px 0 4px 16px; }
+        .twig::after { content: ""; position: absolute; inset: 0 auto 0 0; border-left: 1px solid #94b09d; }
+        .twig:first-child::after { top: 50%; }
+        .twig:last-child::after { bottom: 50%; }
+        .twig:only-child::after { display: none; }
+        .card { display: flex; flex: none; width: 202px; border: 1px solid #b6c8bb; background: #fffffc; color: var(--ink); border-radius: 7px; }
+        .card.primary { background: #e6eee2; }
+        .card.root { background: #205548; color: white; width: 154px; }
+        .card.active { outline: 2px solid var(--teal); outline-offset: 1px; }
+        .card.hit { box-shadow: inset 4px 0 #36816a; }
+        .pick, .toggle { color: inherit; border: 0; background: transparent; }
+        .pick { padding: 7px 9px; text-align: left; flex: 1; min-width: 0; }
+        .pick strong { display: block; font-size: 13px; }
+        .toggle { min-width: 30px; border-left: 1px solid #9ab19e60; }
+        .pick:hover, .toggle:hover { background: #96b19b22; }
+        .sub { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+        .root .sub { color: #e6f4e9; }
+        .badge { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .badge::before { content: ""; width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; background: var(--tone); border: 1px solid #293b3026; }
+        aside { padding: 20px; border-left: 1px solid var(--line); max-height: calc(clamp(365px, 100dvh - 265px, 1000px) + 44px); overflow: auto; }
+        .crumb { color: var(--muted); font-size: 11px; line-height: 1.65; }
+        h2 { font-size: clamp(19px, 2vw, 26px); color: var(--ink); margin: 8px 0; }
+        .meta { font-size: 12px; gap: 7px 12px; margin-bottom: 13px; }
+        .meta .badge { padding: 3px 7px; background: #eef2e9; border-radius: 4px; }
+        .stage { font-size: .95em; }
+        .description { font-size: 14px; line-height: 1.8; }
+        .section { border-top: 1px solid #dce4d9; margin-top: 15px; padding-top: 12px; }
+        h3 { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+        .links { display: flex; flex-wrap: wrap; gap: 6px; }
+        .link { font-size: 12px; color: var(--ink); text-align: left; background: #f2f6ee; border: 1px solid var(--line); border-radius: 5px; padding: 5px 7px; }
+        .section a { font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
+        .empty { color: var(--muted); font-size: 14px; padding: 16px; }
+        details { font-size: 12px; color: var(--muted); margin: 12px 0 18px; line-height: 1.8; }
+        summary { cursor: pointer; width: fit-content; }
+        #legend { display: flex; gap: 3px 14px; flex-wrap: wrap; margin: 5px 0; }
+        @media (max-width: 700px) {
+            .workspace { display: block; }
+            aside { border-left: 0; border-top: 1px solid var(--line); max-height: none; }
+            #viewport { height: 49dvh; min-height: 270px; }
+            .tools input { flex: 1 1 160px; }
+            #tree { padding: 12px; }
+            .card { width: 166px; }
+            .card.root { width: 112px; }
+            .intro { padding-block: 14px; }
+        }
+    </style>
+</head>
+<body>
+<header><span class="brand"><span class="mark" aria-hidden="true"></span>RadishLink</span><span class="date">图谱核对 <time datetime="2026-11-30">2026-11-30</time></span></header>
+<main>
+    <div class="intro">
+        <div><h1>架构与进度图</h1><p>沿树查看模块归属，选择节点追踪上下游与验收依据。</p></div>
+        <nav aria-label="项目文档"><a href="../status/current.md">当前状态 ↗</a><a href="../topics.md">能力专题 ↗</a><a href="../roadmap.md">路线图 ↗</a></nav>
+    </div>
+    <div class="tools">
+        <input type="search" id="query" aria-label="搜索模块、阶段或依据" placeholder="搜索模块、阶段或依据">
+        <select id="filter" aria-label="筛选状态"><option value="">全部状态</option></select>
+        <button type="button" class="action" id="reset">返回总览</button>
+        <button type="button" class="action" id="expand">展开全树</button>
+    </div>
+    <div class="workspace">
+        <section class="board" aria-label="架构树">
+            <div class="bar"><strong>模块树</strong><span id="count" aria-live="polite"></span>
+                <button type="button" class="action" id="smaller" aria-label="缩小">−</button>
+                <span class="numbers" id="scale"></span>
+                <button type="button" class="action" id="larger" aria-label="放大">+</button>
+            </div>
+            <div id="viewport" tabindex="0" aria-label="可滚动的模块树"><div id="tree"></div></div>
+        </section>
+        <aside id="detail" aria-label="所选模块详情"></aside>
+    </div>
+    <noscript>显示交互树需要启用 JavaScript。也可阅读上方的当前状态、能力专题和路线图。</noscript>
+    <details><summary>状态与连线说明</summary><div id="legend"></div>
+        <p>树线表示模块归属。上游提供输入、服务或验收前置，下游由同一组关系反向列出。状态只覆盖节点注明的范围，阶段按路线图的退出条件单独判定。</p>
+    </details>
+</main>
+<!-- 直接维护下方节点。parent 表示归属，inputs 列出直接上游 ID，source 相对此 HTML。 -->
+<script type="application/json" id="map-data">
+{
+"statuses": {
+    "暂停": "#c2782b", "设计已接受": "#6575b8", "部分完成": "#3d8294", "离线已验": "#288773",
+    "已完成": "#5e943c", "待前置": "#bd8720", "已停止": "#bb5b52", "规划": "#87978c"
+},
+"nodes": [
+    {"id": "radish", "parent": null, "name": "RadishLink", "status": "暂停", "stage": "D0", "summary": "三台 HW1 板卡到货后，由所有者通知恢复。下一项交付是能裁决接受、改选或继续等待的三节点有线台架准备包。", "source": "../status/current.md", "inputs": []},
+    {"id": "milestones", "parent": "radish", "name": "产品与里程碑", "status": "暂停", "stage": "D0 → E0", "summary": "首期服务 3–5 人熟人小队，入场前配对。设备须能独立收发短文字、查看状态并按键通话。", "source": "../product-definition.md", "inputs": []},
+    {"id": "d0", "parent": "milestones", "name": "定义与三节点准备", "status": "暂停", "stage": "D0", "summary": "计划、术语与消息语义已接受。无射频实验设计仍待安全与台架前置收口。", "source": "../status/current.md", "inputs": ["baseline", "semantics", "hw-review", "gate-sec", "design"]},
+    {"id": "p0", "parent": "milestones", "name": "三节点加密文字", "status": "待前置", "stage": "P0", "summary": "A 与 C 无法直连时经 B 送达，并分别取证 B 无法解密、故障恢复、设备最小操作与本地 Web 访问。", "source": "../roadmap.md", "inputs": ["d0", "realtext", "sw-review", "hw2", "device-ui", "web"]},
+    {"id": "p1", "parent": "milestones", "name": "实时语音与链路自适应", "status": "规划", "stage": "P1 · Talk", "summary": "双端音频与单中继通话须验证时延、切路、降级以及通话期间的文字可用性。", "source": "../roadmap.md", "inputs": ["p0", "voice", "qos"]},
+    {"id": "p2", "parent": "milestones", "name": "受限视频与附件", "status": "规划", "stage": "P2 · View / Share", "summary": "在 P0/P1 基础上独立验证编码资源、视频降级与附件续传。", "source": "../roadmap.md", "inputs": ["p1", "video", "attachments"]},
+    {"id": "e0", "parent": "milestones", "name": "便携文字 / 语音样机", "status": "规划", "stage": "E0 · Reach / Talk", "summary": "首台范围为文字与按键通话，须有独立交互、射频、续航、热与升级恢复证据。视频样机另需 P2。", "source": "../roadmap.md", "inputs": ["p0", "p1", "hw3", "field", "update"]},
+    {"id": "node", "parent": "radish", "name": "Node 服务与生命周期", "status": "部分完成", "stage": "D0 / P0 · Rust", "summary": "Linux ARM64 单进程 Node 持有通信身份、会话与历史。Rust 服务和 SQLite 事务已有离线实现，生产 run 入口仍拒绝启动。", "source": "../../node/README.md", "inputs": []},
+    {"id": "service", "parent": "node", "name": "单写者服务与本地入口", "status": "离线已验", "stage": "D1–D5 · ADR 0004", "summary": "有界命令队列将请求交给专属状态线程。停止时排空已接纳的工作、等待线程退出并传播关闭错误。", "source": "../testing/node-service-reliability.md", "inputs": ["store"]},
+    {"id": "cli", "parent": "service", "name": "配置、CLI 与诊断", "status": "离线已验", "stage": "配置 v1", "summary": "radishlink-node 可校验配置，radishlinkctl 可报告构建能力。输入有上限，诊断保护原始内容。", "source": "../../node/README.md", "inputs": []},
+    {"id": "store", "parent": "node", "name": "SQLite 单库与事务", "status": "离线已验", "stage": "schema v10", "summary": "Store 独占写入，显式迁移旧版本。创建、重开、故障及提交边界已用合成输入核验。", "source": "../../node/README.md", "inputs": []},
+    {"id": "transactions", "parent": "store", "name": "发送、接纳、交付与清理", "status": "离线已验", "stage": "T-A / B / C / D", "summary": "A 提交待发责任，B 持久接纳中继责任，C 提交接收事实，返回证明后各端按责任清理。真实认证材料待接。", "source": "../testing/node-security-integration-acceptance.md", "inputs": ["semantics"]},
+    {"id": "data-store", "parent": "store", "name": "数据信封持久化", "status": "离线已验", "stage": "D15 · v5 起", "summary": "保存原始 core、完整身份与 epoch，按可信 UTC 区间保守判断时限。", "source": "../testing/node-data-persistence.md", "inputs": ["envelope"]},
+    {"id": "control-store", "parent": "store", "name": "控制对象与尝试预算", "status": "离线已验", "stage": "D16 · v4 起", "summary": "持久记录活动、控制对象、邻居尝试与容量预留，故障恢复后仍需遵守计费边界。", "source": "../testing/node-control-persistence.md", "inputs": ["propagation"]},
+    {"id": "proof-store", "parent": "store", "name": "送达证明与返回责任", "status": "离线已验", "stage": "D10 · v3 起", "summary": "提交接收时保留证明意图和容量，重开后恢复。签验和传输仍待接入。", "source": "../testing/node-receipt-lifecycle.md", "inputs": ["transactions"]},
+    {"id": "policy", "parent": "store", "name": "身份变化与业务责任", "status": "离线已验", "stage": "v6 起", "summary": "将精确凭据、撤销及政策修订与业务责任关联，离线核对撤销后停止外发和证明清理。", "source": "../testing/node-business-policy.md", "inputs": ["control-store"]},
+    {"id": "activity", "parent": "node", "name": "活动切换与有界归档", "status": "离线已验", "stage": "D17 · ADR 0008", "summary": "同一 boot 内切换活动，按原范围保留并计费历史归档。此路径为内部事务。", "source": "../testing/node-activity-lifecycle.md", "inputs": ["store"]},
+    {"id": "clock", "parent": "activity", "name": "跨 boot 时钟域", "status": "离线已验", "stage": "D18 · ADR 0009", "summary": "先隔离旧域，再建立空的新活动。归档满额时拒绝，真实 boot 与 UTC 来源待平台取证。", "source": "node-activity-lifecycle.md", "inputs": ["activity"]},
+    {"id": "owner", "parent": "node", "name": "状态拥有者与任务循环", "status": "离线已验", "stage": "D0 · 内部接线", "summary": "合成循环已覆盖派发、结果唤醒、满额停机、迟到结果归还和 Join 失败。", "source": "../testing/node-control-ingress.md", "inputs": ["service", "ingress", "outbound"]},
+    {"id": "ledger", "parent": "owner", "name": "运行资源账本", "status": "部分完成", "stage": "P0 · 接线前", "summary": "已整理队列、字节、在途对象与释放责任。真实适配层还需证明硬上限与超时。", "source": "node-owner-resource-ledger.md", "inputs": []},
+    {"id": "shutdown", "parent": "owner", "name": "实例关闭与停机", "status": "离线已验", "stage": "D0 · 两步关闭", "summary": "先撤下读写入口，待租约归还与通道关闭确认后再完成回收。按实例识别迟到结果。", "source": "node-bounded-ingress.md", "inputs": ["ledger"]},
+    {"id": "network", "parent": "radish", "name": "消息交付与网络路由", "status": "部分完成", "stage": "D0 / P0", "summary": "承载负责邻接传输，覆盖层负责逻辑寻址、交付和中继。内部路径已有离线证据，真实端到端文字仍待接通。", "source": "network-and-routing.md", "inputs": []},
+    {"id": "underlay", "parent": "network", "name": "邻接承载与覆盖层边界", "status": "设计已接受", "stage": "ADR 0002", "summary": "Ethernet、HaLow 和近距接入提供不同的邻接。物理跳数与实际承担交付责任的覆盖层跳数分别记录。", "source": "../adr/0002-underlay-overlay-separation.md", "inputs": []},
+    {"id": "routing", "parent": "network", "name": "邻居发现与路径选择", "status": "规划", "stage": "P0 起", "summary": "评估链路质量、负载、电量和中继意愿。替代路径恢复需要额外可用链路。", "source": "network-and-routing.md", "inputs": ["underlay"]},
+    {"id": "semantics", "parent": "network", "name": "存储转发与消息语义", "status": "设计已接受", "stage": "SW-G1", "summary": "区分逐跳 custody、目标端提交与送达证明，规定去重、寿命、跳数预算和重试边界。", "source": "../protocol/message-delivery-semantics.md", "inputs": []},
+    {"id": "envelope", "parent": "semantics", "name": "数据 envelope 与逐跳 ACK", "status": "设计已接受", "stage": "D15 · ADR 0007", "summary": "固定核心与消息身份定义认证输入，邻接确认绑定原发送实例。内部持久字段已有实现，真实字节解析待接。", "source": "../protocol/node-data-envelope.md", "inputs": ["identity"]},
+    {"id": "propagation", "parent": "semantics", "name": "撤销与控制传播", "status": "设计已接受", "stage": "D16 · ADR 0007", "summary": "按活动、对象与邻居限制控制传播的责任和尝试次数。", "source": "../protocol/node-control-propagation.md", "inputs": ["cose"]},
+    {"id": "ingress", "parent": "network", "name": "有界入站与帧分流", "status": "离线已验", "stage": "D15 / D16", "summary": "固定接收额度和组装时限，按下游预留分流。34 个字节向量和合成分流覆盖了内部入口。", "source": "../testing/node-framing-and-graph-inputs.md", "inputs": ["envelope", "ledger"]},
+    {"id": "dispatch", "parent": "ingress", "name": "控制限速与验签派发", "status": "离线已验", "stage": "D16 · 内部派发", "summary": "为已派发租约保留独立结果位，满额仍可归还。真实验签工作池待接。", "source": "../testing/node-control-ingress.md", "inputs": ["control-store"]},
+    {"id": "outbound", "parent": "network", "name": "外发轮转与发送交接", "status": "离线已验", "stage": "D0 · 离线拥有者周期", "summary": "共享额度覆盖数据与控制。候选分页、一次消费、迟到 ACK 终结与待发 ACK 描述符都按原通道实例处理。", "source": "../testing/node-outbound-scheduling.md", "inputs": ["data-store", "control-store", "policy"]},
+    {"id": "wired", "parent": "network", "name": "有线逐跳传输适配", "status": "待前置", "stage": "P0 · Tokio / rustls 候选", "summary": "候选锁解析输入已固定，隔离环境、候选锁与实际握手、读写和关闭仍待验证。", "source": "../testing/node-wired-graph-resolution.md", "inputs": ["underlay"]},
+    {"id": "realtext", "parent": "network", "name": "A → B → C 真实文字链", "status": "待前置", "stage": "P0 · 集成", "summary": "可用 HW1、逐跳适配、安全候选、可信时钟及资源和关闭证据齐备后，接真实解析、签验、工作池与传输。", "source": "../status/current.md", "inputs": ["bench", "wired", "gate-sec", "platform", "owner", "transactions", "graph", "dispatch"]},
+    {"id": "security", "parent": "radish", "name": "身份、安全与控制", "status": "部分完成", "stage": "D0 · SW-G2", "summary": "Node 是首期私聊端点，中继仅持有转发所需信息。接入方向已确定，产品 E2EE 仍待实证。", "source": "../security/node-security-integration.md", "inputs": []},
+    {"id": "identity", "parent": "security", "name": "首次配对与活动身份", "status": "设计已接受", "stage": "D11 · ADR 0006", "summary": "在活动内直接绑定联系人和设备凭据，面对面确认首次信任。需实测更换身份后的拒绝与重新配对。", "source": "../security/node-identity-control-profile.md", "inputs": []},
+    {"id": "cose", "parent": "identity", "name": "COSE 证明与撤销权限", "status": "设计已接受", "stage": "D12 / D13 · ADR 0006", "summary": "区分送达证明、撤销对象及其签署权限，严格 CBOR 和 COSE 验证仍待接入。", "source": "../adr/0006-node-identity-and-control-profile.md", "inputs": ["identity"]},
+    {"id": "session", "parent": "security", "name": "两端 MLS 与提交边界", "status": "设计已接受", "stage": "D6–D10 · ADR 0005", "summary": "端点持有会话。密码状态依赖 Node 唯一提交权，独立返回证明受原消息时限约束。", "source": "../adr/0005-node-security-integration.md", "inputs": ["identity", "transactions"]},
+    {"id": "atrest", "parent": "security", "name": "本地卷、解锁与历史", "status": "设计已接受", "stage": "D1–D5 · ADR 0004", "summary": "加密数据卷、冷启动解锁与历史保留已有基线，实机密钥保护和平台解锁仍须取证。", "source": "../adr/0004-node-service-foundation.md", "inputs": []},
+    {"id": "graph", "parent": "security", "name": "解析与签验依赖图", "status": "待前置", "stage": "D14 · G0 / G1 / G2", "summary": "G0 固定输入已离线核对，真实硬资源、网络与进程监督证据待补，G1/G2 尚未执行。", "source": "../testing/node-security-graph-review-package.md", "inputs": ["cose"]},
+    {"id": "gate-sec", "parent": "security", "name": "E2EE 采用决策", "status": "待前置", "stage": "SW-G2", "summary": "固定候选的许可、独立复核、安全适配和持久化证据仍待闭合。决策通过后还需运行真实用例。", "source": "../security/e2ee-sw-g2-decision-package.md", "inputs": ["review", "session"]},
+    {"id": "mls", "parent": "gate-sec", "name": "mls-rs 0.56.0 固定图", "status": "已完成", "stage": "D2 · Phase A", "summary": "固定 94 个 package 的工具检查通过。完成范围仅为 D2 的 Phase A。", "source": "../testing/sw-g2-mls-rs-phase-a-authorization.md", "inputs": []},
+    {"id": "license", "parent": "gate-sec", "name": "许可证与 NOTICE 处置", "status": "待前置", "stage": "R1c-R / R1d-L", "summary": "已取得 9 个 mls-rs 包的双许可证正文，另外两个包的绑定证据和处置分别待解。", "source": "../testing/sw-g2-mls-rs-license-disposition-review.md", "inputs": ["mls"]},
+    {"id": "debug", "parent": "license", "name": "debug_tree 0.4.0", "status": "待前置", "stage": "R1d-U · X / R", "summary": "固定源码的 MIT notice 与 holder 待补。澄清设计与离线 helper 已备，公开发送和收集尚未执行。", "source": "../testing/sw-g2-mls-rs-debug-tree-upstream-clarification-plan.md", "inputs": []},
+    {"id": "efi", "parent": "license", "name": "r-efi 6.0.0", "status": "待前置", "stage": "R1d-L · 独立评审", "summary": "AUTHORS 含 MIT 正文与归属，另两项声明的完整正文待补。选择 MIT alternative 的处置等待独立法律评审。", "source": "../testing/sw-g2-mls-rs-license-disposition-review.md", "inputs": []},
+    {"id": "review", "parent": "gate-sec", "name": "独立复核与候选适配", "status": "待前置", "stage": "R2 / Phase B", "summary": "新证据与处置齐备后进入独立复核，实际密码接线与受限运行仍有各自前置。", "source": "../security/e2ee-sw-g2-decision-package.md", "inputs": ["mls", "debug", "efi"]},
+    {"id": "openmls8", "parent": "gate-sec", "name": "OpenMLS 0.8.1", "status": "已停止", "stage": "Phase A · STOP", "summary": "固定基线触及 advisory 与许可证门，Phase B 停止。", "source": "../testing/sw-g2-openmls-spike-authorization.md", "inputs": []},
+    {"id": "openmls9", "parent": "gate-sec", "name": "OpenMLS 0.9.0", "status": "已停止", "stage": "单元 E · STOP", "summary": "固定 264-package 图的许可证门拒绝三个 MPL-2.0 crate。", "source": "../testing/sw-g2-openmls-0.9-phase-a-authorization.md", "inputs": []},
+    {"id": "update", "parent": "security", "name": "签名升级与恢复", "status": "规划", "stage": "E0", "summary": "签名镜像绑定设备与版本，验证启动、A/B 回滚、离线恢复和防回滚计数待工程样机验收。", "source": "../security/security-architecture.md", "inputs": ["atrest"]},
+    {"id": "clients", "parent": "radish", "name": "终端交互与媒体", "status": "规划", "stage": "P0 → P2", "summary": "本机与已授权的附近手机通过同一 Node 使用消息与媒体。先验文字和状态，再验按键通话、附件与受限视频。", "source": "system-architecture.md", "inputs": []},
+    {"id": "device-ui", "parent": "clients", "name": "设备本机操作", "status": "规划", "stage": "P0 / P1", "summary": "本机选择联系人、发短文字、查看到达与电量状态。P1 增加按键通话，手机离开时仍须可用。", "source": "../product-definition.md", "inputs": ["service", "hw2"]},
+    {"id": "web", "parent": "clients", "name": "本地 Web 与界面授权", "status": "规划", "stage": "P0", "summary": "Node 提供本地 HTTPS / WebSocket 界面。需覆盖首次信任、同网未授权客户端、凭据撤销和手机断连。", "source": "../mobile/companion-app.md", "inputs": ["service", "identity"]},
+    {"id": "native", "parent": "clients", "name": "Android / iOS 伴侣", "status": "规划", "stage": "P1", "summary": "原生适配负责附近网络、音频会话、二维码与前后台切换。独立手机身份和多端历史同步留待专项评审。", "source": "../mobile/companion-app.md", "inputs": ["near", "web"]},
+    {"id": "qos", "parent": "clients", "name": "流量队列与媒体准入", "status": "规划", "stage": "P1 / P2", "summary": "以双向应用可用吞吐、时延、抖动和拥塞反馈控制媒体准入。控制与文字在拥塞时保有发送机会。", "source": "../protocol/media-and-qos.md", "inputs": ["routing"]},
+    {"id": "media-key", "parent": "clients", "name": "媒体端到端帧保护", "status": "规划", "stage": "P1 / P2", "summary": "信令经认证会话协商密钥，评估 SFrame 或成熟媒体栈。中继只转发加密帧。", "source": "../security/security-architecture.md", "inputs": ["gate-sec"]},
+    {"id": "voice", "parent": "clients", "name": "按键通话与音频", "status": "规划", "stage": "P1 · Talk", "summary": "评估 Opus、抖动缓冲与丢包隐藏。通话端需要音频输入输出，评估单跳与一个中继。", "source": "../protocol/media-and-qos.md", "inputs": ["media-key", "qos"]},
+    {"id": "video", "parent": "clients", "name": "受限视频与降级", "status": "规划", "stage": "P2 · View", "summary": "目标包括硬件编码、自适应码率、关键帧请求和视频降语音。持续表现需在固定条件测量。", "source": "../roadmap.md", "inputs": ["voice", "qos"]},
+    {"id": "attachments", "parent": "clients", "name": "附件分块与断点续传", "status": "规划", "stage": "P2 · Share", "summary": "附件采用独立内容密钥、分块传输与配额。交付需验证完整性、恢复及对文字的影响。", "source": "../security/security-architecture.md", "inputs": ["gate-sec", "semantics"]},
+    {"id": "hardware", "parent": "radish", "name": "硬件、能源与便携交付", "status": "待前置", "stage": "HW-G0", "summary": "首轮准备三台独立 Linux 节点与 B 节点的第二网口。恢复后逐台核实 PCB 版号及网卡交付证据。", "source": "../status/current.md", "inputs": []},
+    {"id": "host", "parent": "hardware", "name": "嵌入式 Linux 主机", "status": "设计已接受", "stage": "ADR 0001", "summary": "主 CPU 承担路由、密码、存储和媒体。当前台架优先评估 Radxa ZERO 3E 2GB，量产器件待定。", "source": "../hardware/hardware-strategy.md", "inputs": []},
+    {"id": "hw-review", "parent": "hardware", "name": "HW1 到货与 BSP 裁决", "status": "待前置", "stage": "HW-G1", "summary": "需三台同 PCB 版交付证据、B 节点 USB 网卡批次及 VID/PID，再裁决固定 BSP 的隔离台架用途。", "source": "../hardware/hw1-hw-g1-review.md", "inputs": ["image", "bom"]},
+    {"id": "image", "parent": "hw-review", "name": "固定 Armbian 镜像与 BSP", "status": "已完成", "stage": "HW-G1 · 静态预检项", "summary": "固定镜像已验签，并核对镜像内引导链、设备树、网卡驱动及 BSP 来源。上板引导另验。", "source": "../hardware/hw1-hw-g1-review.md", "inputs": []},
+    {"id": "serial", "parent": "hw-review", "name": "Mac 串口与备卡恢复", "status": "待前置", "stage": "HW-G3 执行前", "summary": "CH343、驱动与终端工具的候选路径已整理，实际端口绑定和回环待到货后验证。", "source": "../hardware/hw1-hw-g1-review.md", "inputs": []},
+    {"id": "bom", "parent": "hardware", "name": "三节点 BOM 与预算", "status": "部分完成", "stage": "HW0 / HW-G2", "summary": "首轮已给价小计 1824 元，暂缓功率计。首轮评审上限 2000 元，整套累计硬上限 3000 元，采购差额待核。", "source": "../hardware/poc-purchase-list.md", "inputs": []},
+    {"id": "bench", "parent": "hardware", "name": "三台独立 Linux 有线台架", "status": "待前置", "stage": "HW1 / HW-G3–G4", "summary": "A、C 经 B 的两个独立网口相连。三机独立供电、持久化与重启，需留下直连负例、掉电与恢复证据。", "source": "../hardware/hardware-validation-plan.md", "inputs": ["host", "hw-review", "serial"]},
+    {"id": "hw2", "parent": "hardware", "name": "单台交互与电源 Demo", "status": "规划", "stage": "HW2", "summary": "为一台 Node 增加按键、显示、电量与唤醒，另外两台可保持 headless。", "source": "../hardware/hardware-validation-plan.md", "inputs": ["bench"]},
+    {"id": "aux", "parent": "hw2", "name": "可选辅助 MCU", "status": "规划", "stage": "HW2 · ESP32-S3 候选", "summary": "可承担按键扫描、低功耗唤醒、充电状态与看门狗。消息与密码服务运行在 Linux 主机。", "source": "system-architecture.md", "inputs": ["host"]},
+    {"id": "energy", "parent": "hardware", "name": "电池、热、体积与成本", "status": "部分完成", "stage": "HW0 → E0", "summary": "有能量与携带规划预算，实际负载、两端音频、便携结构与续航等待测量。", "source": "../hardware/hardware-strategy.md", "inputs": ["bom"]},
+    {"id": "hw3", "parent": "hardware", "name": "三台集成原型", "status": "规划", "stage": "HW3", "summary": "把节点、交互和供电整合成可测原型，再按相应无线门与工程样机范围验收。", "source": "../hardware/hardware-validation-plan.md", "inputs": ["hw2", "energy"]},
+    {"id": "radio", "parent": "radish", "name": "无线合规与链路验证", "status": "待前置", "stage": "RF-R0 · 上海", "summary": "首个地区已确定，具体地区版本、设备配置与法规结论仍待关闭。当前保留无发射开发边界。", "source": "../status/current.md", "inputs": []},
+    {"id": "halow", "parent": "radio", "name": "长距回传 · Wi-Fi HaLow", "status": "规划", "stage": "ADR 0001 · 候选", "summary": "首选评估 IEEE 802.11ah，MM8108 为候选。芯片可调范围与厂商峰值均不能充当地区或应用实测。", "source": "../adr/0001-radio-and-host-baseline.md", "inputs": ["underlay"]},
+    {"id": "near", "parent": "radio", "name": "近距接入 · Wi-Fi / BLE", "status": "规划", "stage": "独立 2.4 GHz 接口", "summary": "为手机、本地管理与配对提供接入。需验证与长距回传并发时的行为。", "source": "system-architecture.md", "inputs": ["underlay"]},
+    {"id": "region", "parent": "radio", "name": "地区、SKU 与天线配置", "status": "待前置", "stage": "RF-R0", "summary": "上海地区输入已确定，需要实际 SKU 的频段、带宽、功率、天线及适用依据。", "source": "../regulatory/radio-compliance.md", "inputs": []},
+    {"id": "lab", "parent": "radio", "name": "受控实验室与近距链路", "status": "待前置", "stage": "RF-R1 / R2", "summary": "先通过对应受控条件和配置核对，再留存近距合法链路证据。", "source": "../regulatory/radio-compliance.md", "inputs": ["region", "halow"]},
+    {"id": "field", "parent": "radio", "name": "距离、中继与携带外场", "status": "待前置", "stage": "RF-R3 · RF-V2–V4", "summary": "记录环境、拓扑、姿态和双向应用表现，分别验收 Reach、Share、Talk、View 的相应目标。", "source": "../testing/field-validation-plan.md", "inputs": ["lab"]},
+    {"id": "cert", "parent": "radio", "name": "工程样机与销售地区评估", "status": "规划", "stage": "RF-R4", "summary": "最终整机、天线、地区与用途决定后续符合性工作，公开销售须另行评估。", "source": "../regulatory/radio-compliance.md", "inputs": ["region", "hw3"]},
+    {"id": "verify", "parent": "radish", "name": "验证工具与运行环境", "status": "部分完成", "stage": "SW / EXP", "summary": "Go T0 工具提供确定性输入与证据。harness 已有正式运行记录，I1–I5-I 有有限离线结果，正式后续矩阵待执行。", "source": "../status/current.md", "inputs": []},
+    {"id": "probe", "parent": "verify", "name": "Docker / Ethernet 探针", "status": "已完成", "stage": "SW-EXP-001", "summary": "探索性三节点合成载荷已运行，仅记录当时拓扑与转发可行性。", "source": "../testing/t0-p0-software-validation.md", "inputs": []},
+    {"id": "design", "parent": "verify", "name": "确定性故障与证据设计", "status": "设计已接受", "stage": "SW-G3 · 1.0", "summary": "固定拓扑、逻辑时钟、故障命中与归一化证据的基线已接受。", "source": "../testing/sw-g3-deterministic-validation-design.md", "inputs": ["semantics"]},
+    {"id": "revision", "parent": "design", "name": "首轮 TCP 五用例", "status": "部分完成", "stage": "SW-G3 · 修订评审", "summary": "首轮采用 I5 TCP variant、30 秒逻辑窗与 21 样本。BC 同批命中、关 gate 误发判定已离线核对，整体修订待审。", "source": "../testing/sw-g3-revision-2-review.md", "inputs": ["design"]},
+    {"id": "v0", "parent": "verify", "name": "验证工具自检", "status": "已完成", "stage": "SW-G4 / SW-V0", "summary": "拓扑、故障命中、时钟、证据四个 canonical profile 各三次通过且归一化一致，验收对象为 harness。", "source": "../testing/sw-g4-sw-v0-harness-authorization.md", "inputs": ["design"]},
+    {"id": "i1", "parent": "verify", "name": "重试与长度边界", "status": "离线已验", "stage": "I1", "summary": "验证重试优先级、截止点及长度边界，为后续合成发送提供算法依据。", "source": "../testing/sw-g4-synthetic-i1-plan.md", "inputs": []},
+    {"id": "i2", "parent": "verify", "name": "有界读写与限额", "status": "离线已验", "stage": "I2", "summary": "显式限额、旧 V0 兼容与短写拒绝已通过离线验收。", "source": "../testing/sw-g4-synthetic-i2-plan.md", "inputs": ["i1"]},
+    {"id": "i3", "parent": "verify", "name": "合成持久消息路径", "status": "离线已验", "stage": "I3", "summary": "合成 envelope/store v1 覆盖事务错误、资源边界、进程重开与恢复。", "source": "../testing/sw-g4-synthetic-i3-plan.md", "inputs": ["i2"]},
+    {"id": "i4", "parent": "verify", "name": "场景采样与证据比较", "status": "离线已验", "stage": "I4", "summary": "五个 profile、七个子用例共 21 个独立样本，已离线验证观察事实、比较和篡改拒绝。", "source": "../testing/sw-g4-synthetic-i4-plan.md", "inputs": ["i3"]},
+    {"id": "i5", "parent": "verify", "name": "三进程控制与监督", "status": "离线已验", "stage": "I5-I · V3 证据", "summary": "控制、节点、监督器与证据合同完成有限离线验收。TCP 容器矩阵另设 I5-R 入口。", "source": "../testing/sw-g4-synthetic-i5-plan.md", "inputs": ["i4"]},
+    {"id": "isolation", "parent": "i5", "name": "资源计费与容量核验", "status": "部分完成", "stage": "I5 · 768 MiB 整批预算", "summary": "证据计费、容量探测、受限双构建 helper 已离线验证，运行接入与 daemon 隔离仍缺。", "source": "../testing/sw-g4-synthetic-i5-resource-isolation.md", "inputs": []},
+    {"id": "prepare", "parent": "i5", "name": "准备合同与原生生命周期", "status": "部分完成", "stage": "I5 · 环境准备", "summary": "执行合同的纯校验、初始化和父监督生命周期已有离线证据。实际 FD loader、来源绑定与物理写入上限待验。", "source": "../testing/sw-g4-synthetic-i5-host-delivery.md", "inputs": ["isolation"]},
+    {"id": "runtime", "parent": "i5", "name": "合格宿主与正式 TCP 矩阵", "status": "已停止", "stage": "I5-R", "summary": "项目专用 VM 已退役。通用 Debian 可用于日常开发，正式运行仍缺满足宿主硬资源和写入隔离要求的环境。", "source": "../status/current.md", "inputs": ["prepare", "i5"]},
+    {"id": "v1", "parent": "verify", "name": "三节点交付与故障矩阵", "status": "待前置", "stage": "SW-V1", "summary": "覆盖正常交付、断链与证据丢失。首轮正式网络运行与进程回收证据待 I5-R 前置。", "source": "../testing/t0-p0-software-validation.md", "inputs": ["runtime", "revision"]},
+    {"id": "v2", "parent": "verify", "name": "资源与恢复负例", "status": "待前置", "stage": "SW-V2", "summary": "满盘、损坏、只读、短写与节点重启的正式矩阵待执行。", "source": "../testing/t0-p0-software-validation.md", "inputs": ["design"]},
+    {"id": "v3", "parent": "verify", "name": "真实 E2EE 软件验收", "status": "待前置", "stage": "SW-V3", "summary": "由密码库生成密文，覆盖篡改、重放、回滚、身份变化及 B 不可解密等负例。", "source": "../testing/t0-p0-software-validation.md", "inputs": ["gate-sec"]},
+    {"id": "sw-review", "parent": "verify", "name": "软件阶段证据判定", "status": "待前置", "stage": "SW-G5", "summary": "按各自合同核对验证对象、负例和证据范围，再评审其对产品阶段的贡献。", "source": "../status/d0-t0-p0-plan.md", "inputs": ["v1", "v2", "v3"]},
+    {"id": "engineering", "parent": "radish", "name": "工程治理与交付", "status": "部分完成", "stage": "跨阶段", "summary": "ADR 记录架构选择，仓库规则定义验证、分支与评审责任。产品阶段依据对应证据裁决。", "source": "../governance/repository-governance.md", "inputs": []},
+    {"id": "adr", "parent": "engineering", "name": "架构决策记录", "status": "设计已接受", "stage": "ADR 0001–0009", "summary": "覆盖主机与无线分层、分支治理、Node 服务、安全、协议、活动及跨 boot 时钟域。", "source": "../adr/README.md", "inputs": []},
+    {"id": "ci", "parent": "engineering", "name": "分支、仓库检查与 PR", "status": "已完成", "stage": "ADR 0003 · 工程基线", "summary": "常规开发在 dev，PR 检查覆盖仓库卫生、T0 与离线脚本。本节点记录仓库内的工作流基线。", "source": "../../.github/workflows/pr-check.yml", "inputs": []},
+    {"id": "supply", "parent": "engineering", "name": "第三方来源与交付许可", "status": "待前置", "stage": "内部实验 → 分发", "summary": "当前优先所有者控制的 Linux ARM64 实验。向他人交付镜像或安装包前，须按实际产物和渠道独立评审。", "source": "../security/e2ee-sw-g2-decision-package.md", "inputs": ["license"]},
+    {"id": "baseline", "parent": "milestones", "name": "计划、术语与证据轨", "status": "设计已接受", "stage": "PLAN-G0 / SW-G0", "summary": "统一产品阶段、SW/HW/RF 证据轨及 EXP 探索的术语和范围。各门按自己的条件关闭。", "source": "../status/project-execution-plan.md", "inputs": []},
+    {"id": "relay", "parent": "routing", "name": "中继策略与离线路径", "status": "规划", "stage": "P0 → E0", "summary": "设备同时承担终端与中继职责。中继意愿受用户策略、电量、温度和网络状态约束，无实时路径时保留有界转发责任。", "source": "../status/current.md", "inputs": ["semantics"]},
+    {"id": "local-data", "parent": "clients", "name": "联系人、历史与送达状态", "status": "规划", "stage": "P0", "summary": "设备界面区分身份变化、待发、逐跳接纳与目标端送达。Node 持有受保护历史，已授权手机可显示明文。", "source": "../mobile/companion-app.md", "inputs": ["proof-store", "identity", "atrest"]},
+    {"id": "platform", "parent": "security", "name": "可信时间与平台接入", "status": "待前置", "stage": "Linux ARM64 · P0", "summary": "真实 boot 标识、单调时间和可信 UTC 区间须与锁定、解锁、崩溃恢复一起取证，供接线时判断时限与身份。", "source": "../testing/node-security-integration-acceptance.md", "inputs": ["clock", "atrest"]}
+]
+}
+</script>
+<script>
+"use strict";
+
+const get = id => document.getElementById(id);
+const {statuses, nodes} = JSON.parse(get("map-data").textContent);
+const tones = new Map(Object.entries(statuses));
+const index = new Map(nodes.map(node => [node.id, node]));
+const children = new Map(nodes.map(node => [node.id, []]));
+const downstream = new Map(nodes.map(node => [node.id, []]));
+const root = nodes.find(node => node.parent === null);
+for (const node of nodes) {
+    if (node.parent !== null) children.get(node.parent).push(node.id);
+    for (const upstream of node.inputs) downstream.get(upstream).push(node.id);
+}
+
+let selected = root.id;
+let open = new Set([root.id]);
+let zoom = 100;
+const tree = get("tree");
+const detail = get("detail");
+const query = get("query");
+const filter = get("filter");
+
+function element(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+}
+
+function button(label, className, action) {
+    const el = element("button", className, label);
+    el.type = "button";
+    el.addEventListener("click", action);
+    return el;
+}
+
+function badge(status) {
+    const el = element("span", "badge", status);
+    el.style.setProperty("--tone", tones.get(status));
+    return el;
+}
+
+function pathTo(id) {
+    const path = [];
+    for (let node = index.get(id); node; node = index.get(node.parent)) path.push(node.id);
+    return path.reverse();
+}
+
+function locate(id, focus = false) {
+    const card = get("node-" + id);
+    if (!card) return;
+    // Scroll the canvas only, preserving the page position around the detail panel.
+    const viewport = get("viewport");
+    const frame = viewport.getBoundingClientRect();
+    const rect = card.getBoundingClientRect();
+    if (rect.top < frame.top || rect.bottom > frame.bottom) {
+        viewport.scrollTop += rect.top - frame.top - (frame.height - rect.height) / 2;
+    }
+    if (rect.left < frame.left || rect.right > frame.right) {
+        viewport.scrollLeft += rect.left - frame.left - 12;
+    }
+    if (focus) card.querySelector(".pick").focus({preventScroll: true});
+}
+
+function follow(id) {
+    query.value = filter.value = "";
+    pathTo(id).slice(0, -1).forEach(parent => open.add(parent));
+    selected = id;
+    draw();
+    locate(id, true);
+}
+
+function detailsFor(id) {
+    const node = index.get(id);
+    const meta = element("div", "meta");
+    meta.append(badge(node.status), element("span", "stage", node.stage));
+    detail.replaceChildren(
+        element("p", "crumb", pathTo(id).map(key => index.get(key).name).join(" / ")),
+        element("h2", "", node.name), meta, element("p", "description", node.summary)
+    );
+
+    function section(title) {
+        const box = element("section", "section");
+        box.append(element("h3", "", title));
+        detail.append(box);
+        return box;
+    }
+    function relations(title, ids) {
+        if (!ids.length) return;
+        const links = element("div", "links");
+        for (const key of ids) links.append(button(index.get(key).name, "link", () => follow(key)));
+        section(title).append(links);
+    }
+
+    const source = element("a", "", node.source.split("/").pop() + " ↗");
+    source.href = node.source;
+    section("状态与范围依据").append(source);
+    relations("上游 · 输入与前置", node.inputs);
+    relations("下游 · 使用或依赖此项", downstream.get(id));
+    relations("直属模块", children.get(id));
+    detail.scrollTop = 0;
+}
+
+function select(id) {
+    const oldCard = get("node-" + selected);
+    oldCard.classList.remove("active");
+    oldCard.querySelector(".pick").setAttribute("aria-pressed", "false");
+    selected = id;
+    const card = get("node-" + id);
+    card.classList.add("active");
+    card.querySelector(".pick").setAttribute("aria-pressed", "true");
+    detailsFor(id);
+}
+
+function draw() {
+    const term = query.value.trim().toLowerCase();
+    const filtering = Boolean(term || filter.value);
+    const hits = nodes.filter(node =>
+        (!filter.value || filter.value === node.status) &&
+        [node.id, node.name, node.stage, node.summary, node.source, node.status]
+            .some(value => value.toLowerCase().includes(term))
+    );
+    const matches = new Set(hits.map(node => node.id));
+    const visible = filtering ? new Set(hits.flatMap(node => pathTo(node.id))) : null;
+    get("expand").disabled = filtering;
+    if (!hits.length) {
+        tree.replaceChildren(element("p", "empty", "没有匹配节点。可调整关键词或返回总览。"));
+        get("count").textContent = "0 项匹配";
+        detail.replaceChildren();
+        return;
+    }
+    if (filtering && !matches.has(selected)) selected = hits[0].id;
+    if (!filtering) {
+        const closed = pathTo(selected).slice(0, -1).find(id => !open.has(id));
+        if (closed) selected = closed;
+    }
+
+    let shown = 0;
+    function branch(id, depth) {
+        shown++;
+        const node = index.get(id);
+        const group = element("div", "limb");
+        const card = element("div", "card");
+        card.id = "node-" + id;
+        card.classList.toggle("root", depth === 0);
+        card.classList.toggle("primary", depth === 1);
+        card.classList.toggle("active", id === selected);
+        card.classList.toggle("hit", filtering && matches.has(id));
+        const pick = button("", "pick", () => select(id));
+        pick.setAttribute("aria-pressed", String(id === selected));
+        const sub = element("span", "sub");
+        sub.append(badge(node.status), element("span", "stage", node.stage));
+        pick.append(element("strong", "", node.name), sub);
+        card.append(pick);
+        group.append(card);
+
+        const kids = children.get(id).filter(key => !visible || visible.has(key));
+        if (kids.length && !filtering) {
+            const expanded = open.has(id);
+            const toggle = button(expanded ? "−" : "+", "toggle", () => {
+                if (expanded) open.delete(id);
+                else open.add(id);
+                selected = id;
+                draw();
+                locate(id);
+                get("node-" + id).querySelector(".toggle").focus({preventScroll: true});
+            });
+            toggle.setAttribute("aria-expanded", String(expanded));
+            toggle.setAttribute("aria-label", (expanded ? "收起" : "展开") + node.name);
+            card.append(toggle);
+        }
+        if (kids.length && (visible || open.has(id))) {
+            const fork = element("ul", "fork");
+            for (const child of kids) {
+                const twig = element("li", "twig");
+                twig.append(branch(child, depth + 1));
+                fork.append(twig);
+            }
+            group.append(fork);
+        }
+        return group;
+    }
+
+    tree.replaceChildren(branch(root.id, 0));
+    get("count").textContent = filtering
+        ? hits.length + " 项匹配 · 含归属路径"
+        : shown + " / " + nodes.length + " 个节点";
+    detailsFor(selected);
+}
+
+function setZoom(value) {
+    zoom = Math.max(60, Math.min(160, value));
+    tree.style.zoom = String(zoom / 100);
+    get("scale").textContent = zoom + "%";
+    get("smaller").disabled = zoom === 60;
+    get("larger").disabled = zoom === 160;
+    locate(selected);
+}
+
+for (const status of tones.keys()) {
+    filter.add(new Option(status, status));
+    get("legend").append(badge(status));
+}
+function applyFilter() {
+    draw();
+    locate(selected);
+}
+query.addEventListener("input", applyFilter);
+filter.addEventListener("change", applyFilter);
+get("expand").addEventListener("click", () => {
+    open = new Set(children.keys());
+    draw();
+    locate(selected);
+});
+get("reset").addEventListener("click", () => {
+    query.value = filter.value = "";
+    open = new Set([root.id]);
+    selected = root.id;
+    draw();
+    get("viewport").scrollTo(0, 0);
+    setZoom(100);
+});
+get("smaller").addEventListener("click", () => setZoom(zoom - 10));
+get("larger").addEventListener("click", () => setZoom(zoom + 10));
+draw();
+setZoom(100);
+</script>
+</body>
+</html>

@@ -19,6 +19,7 @@ RadishLink 是 Radish 家族中的离线自组网通信项目。它面向没有�
 ## 文档入口
 
 - [当前状态](docs/status/current.md)
+- [架构与进度图](docs/architecture/architecture-map.html)（本地打开单文件 HTML，可搜索模块与上下游）
 - [产品定义](docs/product-definition.md)
 - [系统架构](docs/architecture/system-architecture.md)
 - [网络与路由](docs/architecture/network-and-routing.md)

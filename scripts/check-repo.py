@@ -15,6 +15,7 @@ from urllib.parse import unquote
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MAX_PATH_LENGTH = 180
 MAX_FILE_BYTES = 10 * 1024 * 1024
+ARCHITECTURE_MAP = "docs/architecture/architecture-map.html"
 
 REQUIRED_FILES = (
     ".editorconfig",
@@ -38,6 +39,7 @@ REQUIRED_FILES = (
     "docs/adr/0002-underlay-overlay-separation.md",
     "docs/adr/0003-branch-pr-and-ruleset-governance.md",
     "docs/adr/README.md",
+    ARCHITECTURE_MAP,
     "docs/architecture/network-and-routing.md",
     "docs/architecture/system-architecture.md",
     "docs/governance/repository-governance.md",
@@ -268,6 +270,64 @@ def check_agent_files(errors: list[str]) -> None:
         errors.append("AGENTS.md and CLAUDE.md must remain identical")
 
 
+def check_architecture_map(errors: list[str]) -> None:
+    path = REPO_ROOT / ARCHITECTURE_MAP
+    if not path.is_file():
+        return  # Reported by check_required_files.
+    html = path.read_text(encoding="utf-8")
+    block = re.search(r'<script type="application/json" id="map-data">(.*?)</script>', html, re.S)
+    if not block:
+        errors.append(f"{ARCHITECTURE_MAP}: missing map-data")
+        return
+    try:
+        data = json.loads(block[1])
+    except json.JSONDecodeError as exc:
+        errors.append(f"{ARCHITECTURE_MAP}: invalid map-data: {exc}")
+        return
+    if not isinstance(data, dict) or not isinstance(data.get("statuses"), dict) or not isinstance(data.get("nodes"), list):
+        errors.append(f"{ARCHITECTURE_MAP}: expected statuses and nodes")
+        return
+
+    parents = {}
+    upstream = {}
+    for row, node in enumerate(data["nodes"], start=1):
+        fields = ("id", "name", "stage", "status", "summary", "source")
+        if not isinstance(node, dict) or not all(isinstance(node.get(k), str) and node[k].strip() for k in fields):
+            errors.append(f"{ARCHITECTURE_MAP}: missing node fields at row {row}")
+            continue
+        key = node["id"]
+        if key in parents or node["status"] not in data["statuses"]:
+            errors.append(f"{ARCHITECTURE_MAP}: duplicate ID or unknown status at {key}")
+        if "parent" not in node or not (node["parent"] is None or isinstance(node["parent"], str)):
+            errors.append(f"{ARCHITECTURE_MAP}: invalid parent at {key}")
+            continue
+        parents[key] = node["parent"]
+        inputs = node.get("inputs")
+        if not isinstance(inputs, list) or not all(isinstance(item, str) for item in inputs):
+            errors.append(f"{ARCHITECTURE_MAP}: invalid upstream list at {key}")
+            continue
+        upstream[key] = inputs
+        source = node["source"].split("#", 1)[0]
+        target = (path.parent / source).resolve()
+        if Path(source).is_absolute() or not target.is_relative_to(REPO_ROOT) or not target.is_file():
+            errors.append(f"{ARCHITECTURE_MAP}: invalid evidence link at {key}: {source}")
+
+    if list(parents.values()).count(None) != 1:
+        errors.append(f"{ARCHITECTURE_MAP}: expected one root")
+    for key, inputs in upstream.items():
+        if key in inputs or len(set(inputs)) != len(inputs) or any(item not in parents for item in inputs):
+            errors.append(f"{ARCHITECTURE_MAP}: invalid upstream reference at {key}")
+    for key in parents:
+        seen = set()
+        ancestor = key
+        while ancestor is not None:
+            if ancestor in seen or ancestor not in parents:
+                errors.append(f"{ARCHITECTURE_MAP}: cyclic or missing parent at {ancestor} from {key}")
+                break
+            seen.add(ancestor)
+            ancestor = parents[ancestor]
+
+
 def find_rule(rules: list[object], rule_type: str) -> dict[str, object] | None:
     for rule in rules:
         if isinstance(rule, dict) and rule.get("type") == rule_type:
@@ -457,6 +517,7 @@ def main() -> int:
     check_markdown_links(paths, errors)
     check_local_absolute_paths(paths, errors)
     check_agent_files(errors)
+    check_architecture_map(errors)
     check_ruleset_contract(errors)
     check_workflow_contract(errors)
     check_pr_template_contract(errors)

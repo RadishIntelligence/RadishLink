@@ -7,6 +7,7 @@
 ## 默认入口
 
 - [当前状态](status/current.md)：当前阶段、已确定事项、风险与下一步。
+- [架构与进度图](architecture/architecture-map.html)（单文件交互树，可查看模块归属、上下游、阶段与证据）。
 - [项目执行计划](status/project-execution-plan.md)：产品阶段、近期工作包、待决策事项与 SW/HW/RF 依赖。
 - [D0/P0 软件工作计划](status/d0-t0-p0-plan.md)：计划优先顺序、候选设计、决策门与暂停线。
 - [产品定义](product-definition.md)：定位、用户价值、范围和验收层级。
