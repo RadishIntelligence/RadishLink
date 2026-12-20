@@ -13,6 +13,9 @@ from urllib.parse import unquote
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+CLAUDE_POINTER = b"# Claude Code Entry\n\nSee @AGENTS.md\n"
+MAX_AGENTS_LINES = 300
+MAX_AGENTS_BYTES = 20480
 MAX_PATH_LENGTH = 180
 MAX_FILE_BYTES = 10 * 1024 * 1024
 ARCHITECTURE_MAP = "docs/architecture/architecture-map.html"
@@ -265,9 +268,15 @@ def check_local_absolute_paths(paths: list[Path], errors: list[str]) -> None:
 
 def check_agent_files(errors: list[str]) -> None:
     agents = REPO_ROOT / "AGENTS.md"
+    if agents.is_file():
+        raw = agents.read_bytes()
+        if len(raw.decode("utf-8", errors="replace").splitlines()) > MAX_AGENTS_LINES:
+            errors.append(f"AGENTS.md exceeds {MAX_AGENTS_LINES} line limit")
+        if len(raw) > MAX_AGENTS_BYTES:
+            errors.append(f"AGENTS.md exceeds {MAX_AGENTS_BYTES} byte limit")
     claude = REPO_ROOT / "CLAUDE.md"
-    if agents.is_file() and claude.is_file() and agents.read_bytes() != claude.read_bytes():
-        errors.append("AGENTS.md and CLAUDE.md must remain identical")
+    if claude.is_file() and claude.read_bytes() != CLAUDE_POINTER:
+        errors.append("CLAUDE.md must match the @AGENTS.md pointer template")
 
 
 def check_architecture_map(errors: list[str]) -> None:
