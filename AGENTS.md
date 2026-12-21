@@ -22,6 +22,7 @@
 | 验证方法、通过条件与证据限制 | `docs/testing/`、`docs/research/`、当前状态 |
 | 分支、PR、CI、Ruleset 与风险分级 | `docs/governance/repository-governance.md`、ADR 0003 |
 | Agent 详细协作、验证与交接 | `docs/governance/agent-collaboration.md` |
+| 文档编写标准、元数据与 A/B/C 同步 | [docs/STANDARDS.md](docs/STANDARDS.md) |
 
 ## 协作与推进规则
 

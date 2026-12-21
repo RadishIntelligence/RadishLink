@@ -38,6 +38,7 @@ REQUIRED_FILES = (
     "README.md",
     "SECURITY.md",
     "docs/README.md",
+    "docs/STANDARDS.md",
     "docs/adr/0001-radio-and-host-baseline.md",
     "docs/adr/0002-underlay-overlay-separation.md",
     "docs/adr/0003-branch-pr-and-ruleset-governance.md",
@@ -138,6 +139,9 @@ FULL_ACTION_PIN = re.compile(
     r"(?P<action>[^@\s]+)@(?P<sha>[0-9a-f]{40})\s+#\s+"
     r"(?P<version>v\d+\.\d+\.\d+)"
 )
+VALID_FRONTMATTER_MAINTENANCE = {"frozen", "living", "normative"}
+VALID_FRONTMATTER_STATUS = {"open", "partial", "done", "blocked", "closed"}
+FRONTMATTER_STATUS_REQUIRING_NOTE = {"partial", "blocked"}
 
 
 def git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
@@ -253,6 +257,74 @@ def check_markdown_links(paths: list[Path], errors: list[str]) -> None:
                 continue
             if not resolved.exists():
                 errors.append(f"broken relative link: {relative(path)} -> {target}")
+
+
+def parse_frontmatter(text: str) -> dict[str, str] | None:
+    normalized = text.replace("\r\n", "\n")
+    if not normalized.startswith("---\n"):
+        return None
+    lines = normalized.split("\n")
+    end_index = None
+    for index in range(1, len(lines)):
+        if lines[index] == "---":
+            end_index = index
+            break
+    if end_index is None:
+        return None
+    fields: dict[str, str] = {}
+    for raw_line in lines[1:end_index]:
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if ":" not in raw_line or raw_line[0].isspace():
+            continue
+        key, value = raw_line.split(":", 1)
+        key = key.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1].strip()
+        fields[key] = value
+    return fields
+
+
+def check_docs_frontmatter(paths: list[Path], errors: list[str]) -> None:
+    for path in paths:
+        if not path.is_file() or path.suffix.lower() != ".md":
+            continue
+        name = relative(path)
+        if not name.startswith("docs/"):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        fields = parse_frontmatter(text)
+        if fields is None:
+            continue
+        if "maintenance" in fields and fields["maintenance"] not in VALID_FRONTMATTER_MAINTENANCE:
+            errors.append(
+                f"{name}: invalid frontmatter maintenance {fields['maintenance']!r}; "
+                f"expected one of {', '.join(sorted(VALID_FRONTMATTER_MAINTENANCE))}"
+            )
+        if "status" in fields and fields["status"] not in VALID_FRONTMATTER_STATUS:
+            errors.append(
+                f"{name}: invalid frontmatter status {fields['status']!r}; "
+                f"expected one of {', '.join(sorted(VALID_FRONTMATTER_STATUS))}"
+            )
+        if fields.get("status") in FRONTMATTER_STATUS_REQUIRING_NOTE and not fields.get("statusNote"):
+            errors.append(
+                f"{name}: frontmatter status {fields['status']!r} requires a non-empty statusNote"
+            )
+        if "statusNote" in fields:
+            if "status" not in fields:
+                errors.append(f"{name}: frontmatter statusNote requires status")
+            if not fields["statusNote"]:
+                errors.append(f"{name}: frontmatter statusNote must not be empty")
+        if "authority" in fields and fields["authority"] != "reference":
+            errors.append(
+                f"{name}: invalid frontmatter authority {fields['authority']!r}; "
+                "expected 'reference'"
+            )
 
 
 def check_local_absolute_paths(paths: list[Path], errors: list[str]) -> None:
@@ -524,6 +596,7 @@ def main() -> int:
     check_text_files(paths, errors)
     check_json_files(paths, errors)
     check_markdown_links(paths, errors)
+    check_docs_frontmatter(paths, errors)
     check_local_absolute_paths(paths, errors)
     check_agent_files(errors)
     check_architecture_map(errors)
