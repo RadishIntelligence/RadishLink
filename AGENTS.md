@@ -29,6 +29,7 @@
 - **暂停/冻结态默认锁定只读**：若 `docs/status/current.md` 标注 `PAUSED` / `FROZEN` / `MAINTENANCE`，仅允许只读查询、证据复查与明确点名的小修；严禁新建离线组件、顺手重构、升级依赖或整理工程制造进度感。
 - **开工先查脏工作区**：先执行 `git status --short --branch`，并读 `docs/status/current.md` 与 `docs/README.md`，保留用户既有改动，跨仓默认只读。
 - **两级方案确认**：在法律、许可与安全停止线内，需求明确且不触及架构、契约、安全、法规、依赖或许可边界时直接实施并验证；遇只读诉求、实质歧义或高风险边界，先只读查证再一次性列出方案与待确认项。
+- **带建议提问**：遇到无法确定、需要项目所有者决策的事项时，提出问题的同时须附带推荐方案或建议及简短理由。
 - **原子工作流包**：未要求提交时只交付本地差异与验证结果；用户可一次授权“精确提交 → 推 `dev` → PR → 合入 `master` → 快进回流 `dev`”整条流。
 - **防 AI 噪音**：已覆盖动作不重复确认；默认不把 push、PR 或部署作为下一步建议反复追问。
 
@@ -73,6 +74,7 @@
 - **分支与主线**：常态串行直推 `dev`，不自动建临时分支或 worktree；隔离、并行或 hotfix 统一使用 `agent/<topic>`。`master` 经 PR 晋级并回流 `dev`（细则见 `docs/governance/repository-governance.md` 与 ADR 0003）。
 - **工程基线与提交卫生**：采用当前用户身份与 Conventional Commits；提交卫生与 AI 署名由 `.githooks/commit-msg` 强制拦截，格式、UTF-8/LF、体量与链接由检查脚本兜底。
 - **同步与交接**：模块、上下游、阶段或验收结论变化时同批更新 `docs/architecture/architecture-map.html`；详细协作与交接见 `docs/governance/agent-collaboration.md`。
+- **单文件体量门禁**：单文件源码与文档体量由 `.radish-size/check.sh`（`.radish-size/policy.tsv`）在 Git 钩子与 CI 强制约束（行数、UTF-8 字节数、最长单行与非空行平均字节数四维硬上限；存量超标文件只许缩小或持平，禁止压成长行规避）。
 
 ```bash
 ./scripts/check-repo.sh            # macOS / Linux 仓库治理与文档卫生检查
