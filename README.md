@@ -18,24 +18,11 @@ RadishLink 是 Radish 家族中的离线自组网通信项目。它面向没有�
 
 ## 文档入口
 
-- [当前状态](docs/status/current.md)
-- [架构与进度图](docs/architecture/architecture-map.html)（本地打开单文件 HTML，可搜索模块与上下游）
-- [产品定义](docs/product-definition.md)
-- [系统架构](docs/architecture/system-architecture.md)
-- [网络与路由](docs/architecture/network-and-routing.md)
-- [安全架构](docs/security/security-architecture.md)
-- [硬件策略](docs/hardware/hardware-strategy.md)
-- [原型采购清单](docs/hardware/poc-purchase-list.md)
-- [媒体与 QoS](docs/protocol/media-and-qos.md)
-- [手机接入方案](docs/mobile/companion-app.md)
-- [无线电合规前置条件](docs/regulatory/radio-compliance.md)
-- [外场验证计划](docs/testing/field-validation-plan.md)
-- [路线图](docs/roadmap.md)
-- [技术证据](docs/research/technology-evidence.md)
-- [仓库治理](docs/governance/repository-governance.md)
-- [参与贡献](CONTRIBUTING.md)
-- [安全策略](SECURITY.md)
-- [许可条款](LICENSE)
+- [当前状态与执行边界](docs/status/current.md)
+- [文档总索引](docs/README.md) · [专题与验收地图](docs/topics.md)
+- [产品定义](docs/product-definition.md) · [路线图](docs/roadmap.md)
+- [系统架构](docs/architecture/system-architecture.md) · [架构与进度图](docs/architecture/architecture-map.html)
+- [仓库治理](docs/governance/repository-governance.md) · [参与贡献](CONTRIBUTING.md) · [安全策略](SECURITY.md) · [许可条款](LICENSE)
 
 ## 仓库检查
 
@@ -49,7 +36,7 @@ Windows PowerShell：
 pwsh ./scripts/check-repo.ps1
 ```
 
-当前仓库处于定义与可行性验证阶段，Node 的 Rust/SQLite 服务基础已按 [ADR 0004](docs/adr/0004-node-service-foundation.md)选定并完成有限离线实现；量产硬件、射频区域版本、完整通信栈和兼容性承诺仍未冻结。GitHub `master` Ruleset 和 `PR Checks` 的启用情况见既有核对记录，本轮未实时复核远程设置；当前结论与治理规则分别见[当前状态](docs/status/current.md)和[仓库治理](docs/governance/repository-governance.md)。
+Node 的 Rust/SQLite 服务基线见 [ADR 0004](docs/adr/0004-node-service-foundation.md)。阶段结论、风险与优先级由[当前状态](docs/status/current.md)维护。远程规则与 CI 的核对记录见[仓库治理](docs/governance/repository-governance.md)。
 
 ## 许可
 

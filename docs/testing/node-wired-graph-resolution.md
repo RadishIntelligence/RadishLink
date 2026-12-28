@@ -1,3 +1,9 @@
+---
+maintenance: living
+status: blocked
+statusNote: 候选锁待生成，须先通过环境准入并取得执行授权
+---
+
 # Node 有线传输候选锁解析评审
 
 2026-11-08。基线为 `fabdec617b323fa4a5b6a4601e50d9f0c0181628`。本包准备一次隔离的 Cargo 解析，把 [Tokio/rustls 候选](../architecture/node-bounded-ingress.md#有线传输依赖候选)加入 Node 现有依赖，取得可与产品锁对照的候选 `Cargo.lock`。固定输入已静态核验。本机合成探针已执行，运行环境准入仍待验证，候选锁待生成。D14 G1/G2 使用各自的输入、证据和授权。见 [D14 新图评审包](node-security-graph-review-package.md)。
@@ -112,4 +118,4 @@ cat /sys/fs/cgroup/cgroup.controllers
 | 2. 绑定监督者与任务域 | Linux cgroup v2 候选配置为 `memory.max=536870912`、`pids.max=16`、`cpu.max=200000 100000`，子进程继承 128 FD 上限。监督者在任务域外持有回收权限，worker 在执行前进入任务域并无权迁出。 | 读取目标组及祖先限制，记录实际 `memory.events`、`pids.events`、CPU 计量及 FD 拒绝。独立监督者在父进程退出、worker 创建新 session 和超过时限的用例中使用 `cgroup.kill`，核对 `cgroup.events` 的 `populated=0`。`memory.max` 在部分情形允许短暂超出，仍须核对宿主和文件系统开销及整组内存边界。见 [Linux cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html)。 |
 | 3. 绑定出站与撤回 | 宿主须能约束运行身份的实际出口，检查目标域、TLS 信任和索引请求范围。出口单独回收，禁止通过继承 FD 或其他网络命名空间绕过。 | 先在隔离测试端点验证允许的索引请求，以及错误证书、其他目标、跨域重定向和直连地址的拒绝。撤回后验证已开连接失效且新连接失败。正式解析前再绑定 `index.crates.io`、实际 DNS/TLS 路径和审核过的配置。见 [Cargo sparse 协议](https://doc.rust-lang.org/cargo/reference/registry-index.html#sparse-protocol)。 |
 
-建议给回收预留最后 10 秒。自解除 worker 启动屏障起，到第 290 秒即撤回出站并请求任务域回收，第 300 秒前核对网络与进程收束并记录终态。若任一证据缺失，保留失败结果与对象清单，继续隔离该任务。具体宿主、设备、挂载和网络配置确定后，按仓库 L3 规则列出操作、时间及回滚方式，先评审合成验收，再评审单次 Cargo 解析。见 [仓库授权规则](../../AGENTS.md#高风险与停止线)。
+建议给回收预留最后 10 秒。自解除 worker 启动屏障起，到第 290 秒即撤回出站并请求任务域回收，第 300 秒前核对网络与进程收束并记录终态。若任一证据缺失，保留失败结果与对象清单，继续隔离该任务。具体宿主、设备、挂载和网络配置确定后，按仓库 L3 规则列出操作、时间及回滚方式，先评审合成验收，再评审单次 Cargo 解析。见 [仓库授权规则](../../AGENTS.md#操作与授权边界)。

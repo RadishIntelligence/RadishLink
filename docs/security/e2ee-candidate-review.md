@@ -1,12 +1,18 @@
+---
+maintenance: living
+status: blocked
+statusNote: 固定候选两包处置与独立复核未闭合，SW-G2 未通过。
+---
+
 # 端到端加密候选评审
 
-上游资料核对日期：2026-09-02；项目状态同步日期：2026-09-05
+上游资料核对日期为 2026-09-02，原比较结论截至 2026-09-05。后续 [ADR 0005](../adr/0005-node-security-integration.md) 已接受首期私聊的两端 MLS、独立送达证明和 Node 唯一事务提交权。实现库采用仍须通过 SW-G2。下文 A、B 是比较编号，恢复顺位见[当前状态](../status/current.md)。
 
 ## 用途与非目标
 
 本文为 P0 选择成熟密码协议与实现库定义候选集和停止线，读者是安全、协议与平台实现者。当前结论是“候选待验证”，不是算法、库、版本、密码套件或生产技术栈冻结，也不授权安装依赖或写入真实密钥。
 
-本评审属于[D0/P0 软件工作计划](../status/d0-t0-p0-plan.md)的 `SW-G2` 输入。[覆盖层消息交付语义](../protocol/message-delivery-semantics.md)已于 2026-08-24 通过 `SW-G1`，当前可以继续评审认证绑定、许可证、平台和状态安全；候选顺序、受限 spike、接受条件和授权边界已收敛到[`SW-G2` 决策包](e2ee-sw-g2-decision-package.md)。`SW-EXP-002` 与 `SW-EXP-004` Phase A 均已按各自授权执行并停止；任何后续库 spike、固定依赖修订、依赖安装或运行仍需精确方案与另行授权，`SW-G2` 未形成 ADR 前不把任何候选接入 `SW-V3/P0`。
+本评审属于[D0/P0 软件工作计划](../status/d0-t0-p0-plan.md)的 `SW-G2` 输入。[覆盖层消息交付语义](../protocol/message-delivery-semantics.md)已于 2026-08-24 通过 `SW-G1`。候选顺序、受限 spike、接受条件和授权边界见[`SW-G2` 决策包](e2ee-sw-g2-decision-package.md)。`SW-EXP-002` 与 `SW-EXP-004` Phase A 均已按各自授权执行并停止。后续库 spike、固定依赖修订、依赖安装或运行仍需精确方案与另行授权，`SW-G2` 未形成采用 ADR 前不把任何候选接入 `SW-V3/P0`。
 
 本评审不自行拼装密码原语，不用 TLS/WPA3 代替应用层 E2EE，也不因 `SW-EXP-001` 合成明文通过而宣称 B 无法读取内容。
 
@@ -18,20 +24,20 @@
 - 持久状态更新在断电、重启、回滚和并发发送下不能导致 nonce/key 重用或静默降级；
 - Linux ARM64 是 P0 必需平台，Android/iOS 与未来多设备的接入成本必须可评估；
 - 实现应持续维护、有明确许可证、安全公告与互操作/测试向量路径；
-- 中继只获得版本、目标提示、寿命、优先级、大小和防环所需的最少元数据。
+- 中继不得获得 A/C 内容明文或会话密钥。核查[数据帧](../protocol/node-data-envelope.md)和[控制证明](node-identity-control-profile.md)可见的活动内标识、消息关联、group、epoch、时间、优先级、大小、跳数与送达事实。
 
 ## 候选 A：Signal 协议实现
 
 Signal 的 [PQXDH](https://signal.org/docs/specifications/pqxdh/)面向接收端离线的异步初始密钥协商，[Double Ratchet](https://signal.org/docs/specifications/doubleratchet/)覆盖逐消息密钥演进与有界乱序，[Sesame](https://signal.org/docs/specifications/sesame/)描述异步多设备会话管理。这一能力组合与 P0 一对一离线消息最直接匹配。
 
-首选评估现成 [`libsignal`](https://github.com/signalapp/libsignal)，而不是照规范重写。当前核对基线为 `v0.101.0` / `b056faa`。当前阻塞项：
+早期比较使用现成 [`libsignal`](https://github.com/signalapp/libsignal)，核对基线为 `v0.101.0` / `b056faa`。该版本的评审阻塞项如下。
 
 - 官方仓库主要公开 Java、Swift、TypeScript API，native artifact 列表未列 Debian/Linux ARM64，bridge 也不是稳定接口承诺；
 - `libsignal` 当前采用 AGPL-3.0，必须先完成它与 RadishLink Source-Available License、分发方式和未来 App Store 渠道的许可证评审；
 - 需要验证预密钥服务如何映射到无中心、可分区的 RadishLink 网络，以及 crash-safe session state、跳号上限和备份/恢复边界；
 - 不把 Signal 产品行为、服务器或 sealed sender 等相邻能力自动算入 RadishLink。
 
-结论：功能语义优先候选，许可证与受支持集成面未关闭前不得采用。
+原比较将其列为功能语义优先候选。现保留为历史比较，许可证与受支持集成面未关闭前不得采用。
 
 ## 候选 B：IETF MLS 实现
 
@@ -53,7 +59,7 @@ Signal 的 [PQXDH](https://signal.org/docs/specifications/pqxdh/)面向接收端
 - 必须固定 provider、cipher suite、credential、extension、持久化事务和敏感 debug feature 策略；
 - 需继续核对审计、安全公告响应、移动平台 FFI、二进制体积与 ARM64 资源成本。
 
-结论：MLS 仍是标准化与未来群组方向候选。OpenMLS 0.8.1 与 OpenMLS 0.9.0 当前固定图均为负向 Phase A 证据，后者的直接停止原因是当前许可证门；这不证明 MLS 路线整体不可用。mls-rs 0.56.0 的 A2 说明旧 feature gate 过度约束，D2 已对修正后的同一固定图形成 Phase A `PASS`；这仍不消除完整第三方审计、人工许可证/NOTICE、X.509 支持面、资源边界、平台实证和非实现者复核缺口。它仍是对照候选，不是默认替代。P0 一对一复杂度、实现审计和许可证未关闭前不得采用。
+OpenMLS 0.8.1 与 0.9.0 的固定图均留下 Phase A 负向证据，后者直接停于许可证门。mls-rs 0.56.0 的 A2 修正旧 feature gate，D2 对同一固定图形成 Phase A `PASS`。该版本由原对照候选转为[优先评审对象](e2ee-sw-g2-decision-package.md#2026-10-09-所有者选择与近期评审输入)。完整第三方审计、人工许可证/NOTICE、X.509 支持面、资源边界、平台实证和非实现者复核仍有缺口。P0 一对一复杂度、实现审计和许可证未关闭前不得采用，群组方案另行评审。
 
 ## 不进入候选：自行组合原语
 
@@ -74,6 +80,6 @@ libsodium、RustCrypto、OpenSSL、Noise primitives 或单独 AEAD 都可以成�
 
 候选均未通过 `SW-G2`；保持固定版本、provider、source 和 lockfile，不自动 patch/fork、重解析或重跑。OpenMLS 两轮 Phase A 负向、mls-rs D2 正向以及 R1c/R1d 后续状态统一见[当前状态](../status/current.md)与[许可证处置评审](../testing/sw-g2-mls-rs-license-disposition-review.md)，不从旧的 R0 状态推导仍需首次 R1。
 
-当前重点是按[`SW-G2` 决策包](e2ee-sw-g2-decision-package.md)形成实际渠道的许可证评审输入，并设计离线并发、状态事务与 relay-clear proof 的最小适配证明。mls-rs 尚未完成完整第三方安全审计的风险单独保留；审计工具、测试和工程非实现者复核均不能消除这一缺口。debug_tree 上游澄清的 X/R 未执行，r-efi 等待独立法律判断，R2 与 Phase B 继续禁止。libsignal 在许可证与 Linux ARM64 集成面关闭前只做静态核对。
+恢复后按[`SW-G2` 决策包](e2ee-sw-g2-decision-package.md)核对实际渠道的许可证评审材料。debug_tree 上游澄清的 X/R 未执行，r-efi 等待独立法律判断，R2 与 Phase B 继续禁止。mls-rs 的完整第三方安全审计缺口不能靠工具、测试和工程非实现者复核消除。离线并发、状态事务与签署证明的真实适配另按[安全接入验收准备](../testing/node-security-integration-acceptance.md)取证。libsignal 在许可证与 Linux ARM64 集成面关闭前只做静态核对。
 
 政策修订候选不等于许可证已接受，也不授权集成密码依赖。只有各项前置和精确授权满足后，才执行被批准场景，并由 ADR 形成采用结论。

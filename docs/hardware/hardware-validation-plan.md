@@ -1,26 +1,30 @@
+---
+maintenance: living
+status: blocked
+statusNote: 等待 HW1 到货及所有者通知恢复
+---
+
 # RadishLink 低成本硬件验证计划
 
-- 状态：HW1 预算已确认，继续 Armbian 镜像与 BSP 评审，订单差额待采购评审核对
-- 更新日期：2026-11-15
-- 当前 gate：`HW-G0`
+- 评审进度停在 HW-G0。固定 Armbian 镜像已通过离线验签并完成静态核对，尚无上板结果。
+- 待三台同批板卡和 B 节点 USB 网卡到货且所有者通知恢复后，按[交付与裁决](hw1-hw-g1-review.md#下一批交付与裁决2026-11-15)复核 HW-G1。
 - 目标读者：系统、硬件、嵌入式、测试与产品协作者
 
 ## 目的
 
 软件模拟之后需要实体硬件验证，因为独立供电、真实文件系统、不同系统时钟、接口枚举、掉电、热、资源限制和部署过程无法由单机容器完整覆盖。
 
-但硬件验证必须继续验证既定架构，而不是为了便宜把 Linux 主系统改写成 MCU 主系统。本计划采用“三台实体 Linux 节点先验证核心，一块 MCU 后验证交互与低功耗域”的顺序。
+硬件验证沿用 Linux 主系统。三台实体 Linux 节点先验证核心，一块 MCU 后验证交互与低功耗域。
 
 ## 当前结论
 
-- 2026-10-09 所有者接受复用/借用优先、三台 Linux 有线台架、单台交互 Demo 的推进顺序；缺少合适设备时优先评估三台同型号 Radxa ZERO 3E 2GB，B 补足第二个独立有线接口；型号仍须通过 BSP/接口预检，不是采购或生产选型决定。
-- 同日所有者确认没有可复用设备，当前直接比较同型号三节点全新增 BOM，不等待复用清单或假定借用可得；
+- 2026-10-09 所有者接受复用或借用优先，并确认无可复用设备。按三台同型号 Radxa ZERO 3E 2GB 全新增 BOM 评估，B 补第二个独立有线接口。候选仍需 BSP 与接口评审。
 - `HW1` 使用三台独立 Linux 节点和纯有线拓扑，不需要 HaLow，也不需要任何射频发射；
 - `HW2` 只制作一台带按键、显示、电量和唤醒能力的 Demo，另外两台继续 headless；
 - ESP32-S3 只作为 UI、电源、按键、唤醒和看门狗辅助 MCU，不承载完整消息、E2EE、存储转发或媒体主栈；
 - 在 `HW1` 通过前不买三块 MCU，不做自定义 PCB；在法规门完成前不买 HaLow 套件。
 
-2026-10-24 已补齐[三节点全新增 BOM 项目表](poc-purchase-list.md#三节点全新增-bom-评审2026-10-24)、公开价格观察与下列 BSP 预检。所有者反馈已给价项目小计 2024 元，精确到手价、赠送件、兼容性和测试 manifest 仍待核对。整套累计硬上限 3000 元，首轮 2000 元评审上限见[成本复核](poc-purchase-list.md#hw1-决策成本复核2026-11-15)。进入 P1 时给两个通话端补音频输入输出，单台交互 Demo 不替代双端语音验证。
+[2026-10-24 全新增 BOM](poc-purchase-list.md#三节点全新增-bom-评审2026-10-24)原查价小计 2024 元，暂缓功率计后为 1824 元。首轮含差额与预留的评审上限 2000 元，整套累计硬上限 3000 元，详见[成本复核](poc-purchase-list.md#hw1-决策成本复核2026-11-15)。P1 仍需两个通话端的音频输入输出。
 
 ## 明确非目标
 
@@ -126,7 +130,7 @@ Linux A ── Ethernet/USB ── Linux B ── Ethernet/USB ── Linux C
 
 ### 本轮候选与 BSP 预检（2026-10-24）
 
-本次只核对公开资料，没有下载/安装镜像或驱动、启动板卡、查询真实设备。厂商声明不等于 RadishLink 实测；未列出的旧候选沿用历史资料，不假装已经刷新。
+10 月 24 日仅核对公开资料，未下载安装镜像或驱动、启动板卡或查询设备。厂商声明只作候选依据，旧候选沿用历史资料。
 
 | 候选 | 本轮比较 | 判断 |
 | --- | --- | --- |
@@ -175,11 +179,11 @@ Linux A ── Ethernet/USB ── Linux B ── Ethernet/USB ── Linux C
 3. 分别处理三台唯一机器身份、SSH host key、默认凭据及独立地址；不将克隆镜像身份当产品身份。移除 Mac 配置连接后再形成 A—B—C，回收实际 kernel/DTB、驱动、USB ID、接口与路由证据，验证 A/C 无旁路。
 4. 依次安排干净关机、单节点故障、接口重枚举与原卡保留/备卡恢复，先冻结合成数据、样本数、时限、磁盘和日志边界。重写能启动只证明启动恢复；消息/密钥恢复必须依对应软件合同另验。
 
-当前收口判断：板型接口、镜像版本、驱动源码和基本救援路径已有可审资料；完整报价、来源/许可维护、Mac 串口方案及精确 manifest 仍未关闭。详细 HW-G0/G1 尚未接受，不据本次资料核对放行 HW-G2/G3；I5 资源门、SW-G2 和 RF-R0 均不变。
+10 月 24 日已定位板型接口、镜像版本、驱动源码和基本救援路径。当时尚缺完整报价、来源与许可维护说明、Mac 串口方案及精确 manifest。当时 HW-G0/G1 尚待接受，HW-G2/G3 未获授权。I5 资源门、SW-G2 和 RF-R0 均不变。
 
 ### Mac 串口准备候选（2026-10-24）
 
-本轮只读查询宿主版本、终端工具路径和公开源码：当前 Mac 为 ARM64、macOS 27.0.1（26A434），`screen -v` 返回 4.00.03；当前 PATH 未找到 `picocom` / `tio`，本次检查的辅助 Python 环境未找到 pySerial。这不是全盘软件盘点或驱动枚举，不能据此断言机器未安装任何串口驱动。没有连接、打开或发送数据到串口，没有安装依赖或修改系统。
+10 月 24 日只读查询的 Mac 为 ARM64、macOS 27.0.1（26A434），`screen -v` 返回 4.00.03。当时 PATH 未找到 `picocom` / `tio`，本次检查的辅助 Python 环境未找到 pySerial。这不是全盘软件盘点或驱动枚举，不能据此断言机器未安装任何串口驱动。没有连接、打开或发送数据到串口，没有安装依赖或修改系统。
 
 | 层次 | 可审候选 / 依据 | 当前判断 |
 | --- | --- | --- |
@@ -194,14 +198,14 @@ Linux A ── Ethernet/USB ── Linux B ── Ethernet/USB ── Linux C
 
 ## HW1 台架验收表（2026-11-08）
 
-本次复核使用仓库已记录的 BOM、BSP 与 Node 验收要求。HW-G0 待接受的范围是三台独立 Linux 节点的纯有线平台验证，之后才做单台 HW2 交互 Demo。HW1 提供接口、部署、故障恢复与资源观测证据。端到端安全能力、无线性能和产品续航各由对应验收负责。预算路径与能取得的证据见[HW1 预算取舍](poc-purchase-list.md#hw1-预算取舍2026-11-08)。
+11 月 8 日以当时的 BOM、BSP 与 Node 验收要求拟定下表。HW-G0 评审范围为三台独立 Linux 节点的纯有线平台验证，之后才做单台 HW2 交互 Demo。HW1 计划收集接口、部署、故障恢复与资源观测证据。端到端安全能力、无线性能和产品续航各由对应验收负责。预算路径与能取得的证据见[HW1 预算取舍](poc-purchase-list.md#hw1-预算取舍2026-11-08)。
 
 ### 采购前的纸面复核
 
-| 项目 | 已有评审依据 | HW-G1 仍须核对 |
+| 项目 | 已有评审依据 | 11 月 8 日待核对项 |
 | --- | --- | --- |
 | 设备与布线 | 三台 ZERO 3E 2GB 带排针，候选 `RS109-D2E0H1`。A 板载网口连 B 板载网口，B USB Host 经数据转接和 RTL8153 候选网卡连 C 板载网口。三套独立 5 V 电源，三张独立系统卡及一张共用恢复卡 | 交付的 PCB revision、配件料号与套装内容，三只电源、线材、固定件、供电和接口空间兼容性，B USB 网卡交付型号。整套到手额与预留纳入所选预算路径。见[物料清单](poc-purchase-list.md#完整物料范围与报价栏) |
-| 镜像与 BSP | Bookworm KDE `rsdk-b1`、资产 `272946966`、`6.1.84-10-rk2410-nocsf`。已有发布者镜像摘要、已核对的配置和包清单、双接口驱动与 DTS 源码依据 | 记录可信发布与验真路径，以及 kernel、bootloader、固件的来源、许可与维护范围。镜像本体验真在写卡前完成，实际 DTB 和驱动装载在台架验证。见[镜像与接口版本证据](#镜像与接口版本证据2026-10-24) |
+| 镜像与 BSP | 历史候选 Bookworm KDE `rsdk-b1`、资产 `272946966`、`6.1.84-10-rk2410-nocsf`。已有发布者镜像摘要、已核对的配置和包清单、双接口驱动与 DTS 源码依据 | 记录可信发布与验真路径，以及 kernel、bootloader、固件的来源、许可与维护范围。镜像本体验真在写卡前完成，实际 DTB 和驱动装载在台架验证。见[镜像与接口版本证据](#镜像与接口版本证据2026-10-24) |
 | 串口与恢复 | CH343 候选，UART2_M0、3.3 V TTL、1500000n8。Mac 依次配置与救援，一张备卡保留原故障介质 | 确定能以该速率工作的 Mac 驱动及终端来源、支持范围和恢复路径，必要的安装另列。现有单套 UART 只计逐台采集，若要求同时采集三台须补工具和成本。见[Mac 串口候选](#mac-串口准备候选2026-10-24) |
 
 ### 到货后的验收顺序
@@ -221,11 +225,11 @@ Linux A ── Ethernet/USB ── Linux B ── Ethernet/USB ── Linux C
 
 每次执行前在 HW1 manifest 记录用例 ID、代码 revision、三节点与端口映射、镜像/二进制摘要、合成输入、故障位置、样本数、观察窗口、资源阈值和回收方式。样本数与阈值按既有 SW-G3/HW-G1 评审冻结，未填齐的用例留在待执行。执行后保存日志、指标、预期与实测对照、结束状态和校验值，失败时先保留故障证据并按对应操作包恢复，HW-G4 逐项裁决。
 
-本次结论是 HW-G0 的 HW1 目标与验收材料可交所有者评审。HW-G1 待关闭交付、镜像来源/维护、Mac 串口和预算缺口，样本与阈值待按用途冻结。当前 gate 仍为 HW-G0，预算与采购决定由所有者另行确认。
+11 月 8 日已形成 HW-G0 评审材料，当时尚缺交付、镜像来源与维护、Mac 串口和预算结论。样本与阈值仍需按用途冻结。后续变化见[决策预检](#hw1-决策预检2026-11-15)。
 
 ## HW1 镜像、串口与恢复预检（2026-11-08）
 
-适用于 ZERO 3E 2GB 候选的单板预检与完整三节点方案。复核范围为公开发行元数据、小型发布文本、源码说明和本机工具版本。镜像、驱动与 wheel 本体的核验和到货实测列入后续操作包。预算路径仍待决定。见[HW1 预算取舍](poc-purchase-list.md#hw1-预算取舍2026-11-08)。
+以下为 11 月 8 日单板预检与完整三节点方案的比较依据。仅核对公开发行元数据、小型发布文本、源码说明和本机工具版本，当时未验证镜像、驱动与 wheel 本体，也未上板。见[HW1 预算取舍](poc-purchase-list.md#hw1-预算取舍2026-11-08)。
 
 ### 镜像发布与 BSP 证据
 
@@ -258,7 +262,7 @@ Linux A ── Ethernet/USB ── Linux B ── Ethernet/USB ── Linux C
 3. 原卡故障时先记录节点、故障点、卡的脱敏编号和最后已确认的持久标记，再隔离原卡。诊断原介质须先审定只读获取方式。备卡使用核验通过的基线镜像，逐台记录首次启动、串口、版本和重新配置结果。单板阶段只覆盖该板，三节点阶段复用备卡前重新确认目标和授权。
 4. 恢复节点若无法安全重用原有应用状态，按 Node 的独立恢复验收处理身份与状态。备卡的启动结果归入 `HW1-05`，后续消息、去重和确认结果归入 `HW1-08`。见[到货后的验收顺序](#到货后的验收顺序)。
 
-当前纸面结论为候选文件和对应验收步骤已定位。待关闭项包括镜像来源信任与固件许可/维护、交付版本和成本，以及串口驱动绑定与实测。当前仍为 HW-G0，以上供 HW-G1 复核及后续 HW-G3 操作包使用。
+该次预检定位了候选文件和验收步骤，供 HW-G1 复核及 HW-G3 操作包使用。
 
 ### 首轮范围与镜像信任评审（2026-11-08）
 
@@ -269,50 +273,48 @@ Linux A ── Ethernet/USB ── Linux B ── Ethernet/USB ── Linux C
 | 保留 Radxa b1 | 固定发行元数据、压缩镜像长度与双摘要，b1 包表、内核和引导候选已定位。提交签名与镜像证明分别记录。见[镜像发布与 BSP 证据](#镜像发布与-bsp-证据) | 优先取得绑定镜像摘要的可验证发布证据。若考虑用官方发布渠道与固定摘要作为有限隔离台架的信任依据，由所有者明确接受该用途，限该候选、纯有线隔离环境及合成数据。镜像本体双摘要、设备与软件前置仍按各自步骤核对 |
 | 要求镜像本体签名，评审 Armbian 备选 | 官方 ZERO 3 页面列 `Armbian 26.8.1 Minimal (CLI)`、Debian 13、vendor 内核 `6.1.115`。通过官方入口取得对应的 `.sha` 与 `.asc` 小文件。见[板型发布页](https://armbian.com/boards/radxa-zero3)、[校验文本入口](https://dl.armbian.com/radxa-zero3/Trixie_vendor_minimal.sha)和[签名入口](https://dl.armbian.com/radxa-zero3/Trixie_vendor_minimal.asc) | 绑定本体、签名和获审签名者，按官方流程验签。再核对 3E 的实际 revision、设备树、双有线接口、UART、备卡恢复、BSP 许可及维护来源。候选核对结果供所有者决定是否改用该镜像。见[发布验签说明](https://docs.armbian.com/getting-started/choosing-an-image/#download-and-verification) |
 
-Armbian 的校验文本指向 `Armbian_26.8.1_Radxa-zero3_trixie_vendor_6.1.115_minimal.img.xz`，期望 SHA-256 为 `e78de9cb4b2d8ff1710c65c509d08faef1ba88c07fc3276b9dd637597e8234e8`。取得的 `.asc` 为 833 bytes，签名文件自身的 SHA-256 为 `559efd4683d27d533206509d68d7b318ce893551faf38399f047490c9a9137c3`。初次直连归档镜像的两次小文件读取均在 TLS 握手阶段超时，经官方下载入口复核成功。当前只核对小文件及标识，镜像本体与实际签名验证待执行。当前 PATH 可定位 `xz`、`shasum` 与 `diskutil`，未找到 `gpg`，备选验签还须绑定现有合格工具或单独评审安装。
+Armbian 的校验文本指向 `Armbian_26.8.1_Radxa-zero3_trixie_vendor_6.1.115_minimal.img.xz`，期望 SHA-256 为 `e78de9cb4b2d8ff1710c65c509d08faef1ba88c07fc3276b9dd637597e8234e8`。取得的 `.asc` 为 833 bytes，签名文件自身的 SHA-256 为 `559efd4683d27d533206509d68d7b318ce893551faf38399f047490c9a9137c3`。初次直连归档镜像的两次小文件读取均在 TLS 握手阶段超时，经官方下载入口复核成功。11 月 8 日只核对小文件，当时 PATH 可定位 `xz`、`shasum` 与 `diskutil`，未找到 `gpg`。
 
 11 月 8 日所有者选择首轮准备完整三节点，并优先评审 Armbian 的镜像签名路径。到手核对逐项绑定三台交付 revision、赠送线数量、配件、税运、退换和预留。现行上限和后续额度见[成本复核](poc-purchase-list.md#hw1-决策成本复核2026-11-15)。
 
-Armbian 官方下载入口的 HEAD 请求落到同名归档，响应长度为 394195116 bytes，供后续绑定压缩本体使用。验签评审先固定镜像长度、镜像和签名摘要、可用工具版本，以及从官方发布资料确认的签名主钥指纹。未来使用独立钥匙环，显式绑定 `gpg --verify <签名文件> <压缩镜像>` 的两个输入，核对实际签名键与获审主钥的关系。记录摘要、指纹、工具与验签结果。任何输入漂移、验签失败或身份不符时停止。通过后再核对 3E 设备树、双有线、串口和备卡路径，决定是否采用为台架基线。见[官方镜像入口](https://dl.armbian.com/radxa-zero3/Trixie_vendor_minimal)与[GnuPG 验签说明](https://www.gnupg.org/documentation/manuals/gnupg/Operational-GPG-Commands.html)。
-
-当前为 HW-G0。HW-G2 采购评审等待实际到手额与候选预检结论。写卡、首次启动及故障操作在具备设备和精确范围后进入 HW-G3。
+当时 Armbian 官方下载入口的 HEAD 请求落到同名归档，响应长度 394195116 bytes。预检要求固定镜像、签名、摘要、工具和主钥指纹，以独立钥匙环显式验证两个输入。输入漂移、验签失败或身份不符时停止。见[官方镜像入口](https://dl.armbian.com/radxa-zero3/Trixie_vendor_minimal)与[GnuPG 验签说明](https://www.gnupg.org/documentation/manuals/gnupg/Operational-GPG-Commands.html)。
 
 ## HW1 准备包收口（2026-11-10）
 
-下一份准备包只回答现有完整三节点方案是否可执行。复用上述 BOM、Armbian 预检与 HW1-01–08，不新增硬件选型体系。交付需具备实际到手额和税运/赠品/预留、首轮上限裁决、整套 3000 元内后续交互/音频/供电空间、镜像及 ZERO 3E 兼容性证据与待验项，以及真实运行资源缺口。1824 元仅为已给价小计，不是已批准新预算。
+11 月 10 日的准备包沿用 BOM、Armbian 预检与 HW1-01–08，评估完整三节点的到手额、税运、赠品与预留，首轮和整套 3000 元内的后续额度，ZERO 3E 镜像兼容性与真实运行资源缺口。当时 1824 元仅为已给价小计。
 
-所有者作接受、缩减/改选或等待决定后，本轮纸面准备结束；不因等待设备追加通用工具。具体采购、验签、写卡、启动与故障操作仍分别取得授权。HW1-08 之前先按[项目执行计划](../status/project-execution-plan.md#i5-与-hw1p0-的证据依赖)审阅软件证据映射；HW1 与 I5 的宿主资格不互相继承。纯有线阶段不要求已完成无线精确配置，但无线采购及发射仍遵守 RF 门。
+等待期间不追加通用工具。采购、验签、写卡、启动与故障操作的授权相互独立。HW1-08 之前先按[项目执行计划](../status/project-execution-plan.md#i5-与-hw1p0-的证据依赖)审阅软件证据映射；HW1 与 I5 的宿主资格不互相继承。纯有线阶段不要求已完成无线精确配置，但无线采购及发射仍遵守 RF 门。
 
 ### HW1 决策预检（2026-11-15）
 
-**继续评审三台 ZERO 3E 2GB 和 Armbian。** 首轮按 1824 元物料小计、2000 元评审上限推进，整套在 3000 元内另留 1000 元后续规划额度。订单差额在采购评审时按变化项核对。见[成本复核](poc-purchase-list.md#hw1-决策成本复核2026-11-15)。
+**11 月 15 日保留三台 ZERO 3E 2GB 和固定 Armbian 镜像候选。** 物料小计 1824 元，首轮评审上限 2000 元，整套 3000 元内另留 1000 元后续规划额度。见[成本复核](poc-purchase-list.md#hw1-决策成本复核2026-11-15)。
 
 #### 发布与验签
 
 - Armbian 将 `26.8.1 Minimal (CLI)` Debian 13、vendor `6.1.115` 列为稳定推荐镜像。11 月 15 日的发布元数据复核中，两处镜像 HEAD 均返回 394195116 bytes，`.sha` 绑定上节同名文件与预期 SHA-256，833-byte `.asc` 的 SHA-256 与上节一致。该次复核范围为 HEAD 和旁文件。[Armbian 板型页](https://armbian.com/boards/radxa-zero3) · [官方下载入口](https://dl.armbian.com/radxa-zero3/Trixie_vendor_minimal) · [同名归档](https://k-space.ee.armbian.com/dl/radxa-zero3/archive/)
-- 官方验签说明给出公钥来源，示例主钥指纹 `DF00FAF1C577104B50BF1D0093D6889F9F0E78D5` 针对另一镜像。固定候选的签名键仍须在验签时绑定到已确认的官方主钥，若使用签名子钥，须核对其有效性及归属。当前 Mac PATH 有 `shasum` 和 `xz`，未找到 `gpg`、`gpgv` 或 `sq`。待指定已有合格工具的主机，或单独评审工具准备。[Armbian 官方验签说明](https://docs.armbian.com/getting-started/choosing-an-image/#download-and-verification)
-- 后续验签绑定固定文件名、长度及镜像和签名摘要。使用独立钥匙环，显式验证压缩本体与 detached signature，留存工具版本、退出码、实际签名键及已核准主钥指纹。输入漂移、缺有效签名或身份不符时停止，保留失败证据。通过后再进入镜像内容及兼容性复核，写卡仍走 HW-G3。
+- 当时 Mac PATH 有 `shasum` 和 `xz`，未找到 `gpg`、`gpgv` 或 `sq`。[Armbian 官方验签说明](https://docs.armbian.com/getting-started/choosing-an-image/#download-and-verification)以另一镜像为例。本次实际签名键与核准主钥均为 `DF00FAF1C577104B50BF1D0093D6889F9F0E78D5`。
+- [首次来宾取件](hw1-armbian-image-verification.md#单次执行记录2026-11-15)因域名解析失败停止（STOP）。另获授权后由 Mac 下载固定输入并离线交付来宾，复核长度、摘要及分离签名通过（PASS）。该次授权已结束。
 
 #### ZERO 3E 兼容性
 
 | 项目 | 纸面依据 | 接受条件与待验项 |
 | --- | --- | --- |
-| 型号与设备树 | Radxa 明确区分 3E 与 3W 接口。Armbian 历史板级源码给出 vendor 通用 `rk3566-radxa-zero3.dtb` 线索。源码观察尚未绑定该发布镜像的构建提交、实装 DTB 或交付 revision。[Radxa 接口](https://docs.radxa.com/en/zero/zero3/hardware-design/hardware-interface) · [Armbian 板配置](https://github.com/armbian/build/blob/aabb6c5121b5314b9579ebde285010574f19022d/config/boards/radxa-zero3.conf#L12) | 采购评审前记录卖家交付 revision 与镜像所覆盖的板型依据。镜像通过验签后，静态核对实际 DTB 和引导配置。到货后核对三个节点的实装 revision、冷启动、活动 DTB 和板载 Ethernet |
-| B 双网口 | 网卡厂商列 `20162` 为 RTL8153。Armbian 历史 vendor 配置含 `CONFIG_USB_RTL8152=m`、`CONFIG_STMMAC_ETH=y` 和 xHCI 支持。[网卡规格](https://www.waveshare.com/product/usb-3.2-gen1-to-gigabit-eth.htm) · [Armbian 内核配置](https://github.com/armbian/build/blob/4be4e5d423bab6d542883134bfd4dd1a217d43ec/config/kernel/linux-rk35xx-vendor.config#L710) | 静态核对固定镜像的实际配置、模块和适用固件。到货后记录 B 板载 PHY、网卡 VID/PID 和实际驱动，验收两段独立链路、A/C 直连拒绝及 USB 拔插/重枚举 |
-| 首启、串口与备卡 | Radxa 给出 3.3 V TTL 路径和 `1500000n8` 串口配置，Waveshare 给出 CH343 的速率范围。当前 Mac PATH 未找到 `picocom`。[Radxa 串口指南](https://docs.radxa.com/en/zero/zero3/low-level-dev/serial) · [CH343 规格](https://www.waveshare.com/wiki/CH343_USB_UART_Board) | 固定可用 Mac 串口工具及驱动来源。核对镜像首启在无 DHCP 的纯有线上能通过串口完成本地配置。到货后验收读卡、串口可交互、逐台冷启动和共用备卡恢复，故障原卡留存 |
-| BSP 与复启 | Armbian 的公开板测记录中，一次从 `26.5.1` 切换到 vendor `6.1.115` 后暖重启 0/2。该测试的起始镜像和升级路径与本候选不同，具体 3E revision 未给出。[Armbian 板测](https://docs.armbian.com/status/board-tests/#zero-3-01) | 固定镜像内的 kernel、DTB、U-Boot、固件与更新来源，核对许可及维护责任。该公开失败作为暖重启和备卡恢复的待测依据，固定镜像按 HW1-02/05 验收 |
+| 型号与设备树 | Radxa 明确区分 3E 与 3W 接口。Armbian 历史板级源码给出 vendor 通用 `rk3566-radxa-zero3.dtb` 线索。该历史源码仅作线索，已按镜像构建标识另行[复核固定 BSP 来源](hw1-hw-g1-review.md#固定-bsp-来源复核)。[Radxa 接口](https://docs.radxa.com/en/zero/zero3/hardware-design/hardware-interface) · [Armbian 板配置](https://github.com/armbian/build/blob/aabb6c5121b5314b9579ebde285010574f19022d/config/boards/radxa-zero3.conf#L12) | 已静态核对 DTB 和引导配置。HW-G1 核对三台交付 revision，上板后逐台确认冷启动、活动 DTB 和板载 Ethernet |
+| B 双网口 | 网卡厂商列 `20162` 为 RTL8153。Armbian 历史 vendor 配置含 `CONFIG_USB_RTL8152=m`、`CONFIG_STMMAC_ETH=y` 和 xHCI 支持。[网卡规格](https://www.waveshare.com/product/usb-3.2-gen1-to-gigabit-eth.htm) · [Armbian 内核配置](https://github.com/armbian/build/blob/4be4e5d423bab6d542883134bfd4dd1a217d43ec/config/kernel/linux-rk35xx-vendor.config#L710) | 已静态核对镜像配置、模块和适用固件。上板后记录 B 板载 PHY、网卡 VID/PID 和实际驱动，验收两段独立链路、A/C 直连拒绝及 USB 拔插/重枚举 |
+| 首启、串口与备卡 | Radxa 给出 3.3 V TTL 路径和 `1500000n8` 串口配置，Waveshare 给出 CH343 的速率范围。11 月 15 日 Mac PATH 未找到 `picocom`。[Radxa 串口指南](https://docs.radxa.com/en/zero/zero3/low-level-dev/serial) · [CH343 规格](https://www.waveshare.com/wiki/CH343_USB_UART_Board) | 已记录 [Mac 串口准备路径](hw1-hw-g1-review.md#mac-串口准备路径)。HW-G3 核对实际驱动绑定与回环，验证读卡、逐台冷启动、无 DHCP 串口首登配置和共用备卡恢复，故障原卡留存 |
+| BSP 与复启 | Armbian 的公开板测记录中，一次从 `26.5.1` 切换到 vendor `6.1.115` 后暖重启 0/2。该测试的起始镜像和升级路径与本候选不同，具体 3E revision 未给出。[Armbian 板测](https://docs.armbian.com/status/board-tests/#zero-3-01) | 已复核镜像内核、DTB、U-Boot、固件与更新来源，许可和维护剩余风险待裁决。该公开失败作为暖重启和备卡恢复的待测依据，固定镜像按 HW1-02/05 验收 |
 
 `HW1-06/08` 还缺可信 boot/单调时间与 UTC 区间、可执行的 CPU/RSS/磁盘与写入边界、独立监督时限，以及原连接和任务关闭、回收证据。应用层签验、恢复及 B 不可解密在真实接线中取证。见 [Linux ARM64 接线准入](../testing/node-security-integration-acceptance.md#linux-arm64-接线准入)和[软件证据映射](../status/project-execution-plan.md#i5-与-hw1p0-的证据依赖)。
 
-[固定镜像离线验签](hw1-armbian-image-verification.md#离线验签记录2026-11-15)已在通用 `Debian13-ARM64` 通过。[静态核对结果](hw1-armbian-image-verification.md#静态兼容性核对结果2026-11-15)确认镜像包含 U-Boot 3E 配置、可用的 GMAC/USB Host 节点、`r8152` 模块和完整 microSD 引导布局。实际 U-Boot 选型、`ttyS2` 与 `ttyFIQ0` 的首启表现、双链路以及备卡恢复仍需上板取证。写卡及真实测试待对应操作包授权。
+[固定镜像离线验签](hw1-armbian-image-verification.md#离线验签记录2026-11-15)已在通用 `Debian13-ARM64` 通过。Mac [静态核对结果](hw1-armbian-image-verification.md#静态兼容性核对结果2026-11-15)显示镜像包含 U-Boot 3E 配置、`r8152` 模块和完整 microSD 引导布局，DTB 已启用 GMAC 与 USB Host 节点。实际 U-Boot 选型、`ttyS2` 与 `ttyFIQ0` 的首启表现、双链路以及备卡恢复仍需上板取证。写卡及真实测试待对应操作包授权。
 
 | 决定 | 触发条件 |
 | --- | --- |
-| 继续当前方案 | 按已确认的规划继续候选评审。提交采购评审前再核对订单差额、交付规格与镜像/BSP 前置证据 |
+| 继续当前方案 | 恢复后复核三台同版与 B 网卡证据，评审者接受固定 BSP 在隔离有线台架的剩余风险。HW-G1 通过后再交所有者核对订单差额及 HW-G2 授权 |
 | 改选 | 首轮到手额加预留超过 2000 元，或后续必需项核价后整套超过 3000 元，或交付、镜像信任、关键接口和恢复路径明确不可接受。改选按完整三节点交付重新复核 BOM 与 BSP。镜像问题优先评审替代镜像，`rsdk-b1` 沿用上节的信任评审条件 |
-| 等待 | 缺可用验签环境、固定输入或足以支撑采购评审的订单差额及镜像/交付证据 |
+| 等待 | 交付批次、网卡规格与退换条件、串口方案或 BSP 风险待确认，或缺少实际费用及预留依据 |
 
-本轮停在 HW-G0。已做文档、发布元数据和历史源码的只读核对。设备采购、工具安装、镜像本体验签、刷写和台架执行待各自入口。D0/P0 和 I5-R 状态见[当前状态](../status/current.md)。
+到货和预算确认均不能推定采购或执行授权。采购须经 HW-G2 授权，写卡、串口、上电和台架测试另走 HW-G3，结果按 HW-G4 逐项评审。恢复条件与软件前置见[当前状态](../status/current.md)。
 
 ## Gate 与授权
 

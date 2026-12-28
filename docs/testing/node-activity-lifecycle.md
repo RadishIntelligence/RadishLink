@@ -1,3 +1,7 @@
+---
+maintenance: frozen
+---
+
 # Node 活动生命周期与有界归档
 
 - 日期：2026-10-28
@@ -5,7 +9,7 @@
 - 授权：所有者审阅[生命周期方案](../architecture/node-activity-lifecycle.md)后明确“接受，实施”；本批按所有者要求提交为 `c7008eb`
 - 面向：Node 存储、状态拥有者和恢复验证协作者；不作为真实配对或密码安全验收
 
-以下至 D18 章节前保留 2026-10-28 D17 的实施与失败记录；当前 schema v9 和跨 boot 结果见 [D18 接续](#d18-跨-boot-时钟域与-schema-v92026-11-02)，不把旧批次的 v8/未实现结论当作当前状态。
+D17 记录对应 schema v8，[D18 跨 boot 验证](#d18-跨-boot-时钟域与-schema-v92026-11-02)对应当时的 v9。现行 [Node 存储](../../node/README.md)已到 v10，后续迁移与控制对象 ACK 来源见[外发调度记录](node-outbound-scheduling.md#控制对象-ack-来源持久化与恢复2026-11-08)。
 
 ## 实施结果与使用顺序
 

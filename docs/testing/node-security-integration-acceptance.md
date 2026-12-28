@@ -1,10 +1,16 @@
+---
+maintenance: living
+status: partial
+statusNote: 已有离线事务结果，实际安全、传输及实板验收待前置与授权
+---
+
 # Node 安全接入与 Linux ARM64 验收准备
 
 2026-11-08。本批按 [ADR 0005 D6—D10](../adr/0005-node-security-integration.md)、[ADR 0006 D11—D14](../adr/0006-node-identity-and-control-profile.md)与 [D15/D16](../adr/0007-node-envelope-and-control-budget.md)验证 Node 自有 SQLite 事务的合成故障路径，准备后续实际安全与接线用例。项目仍处于 D0。
 
 ## 可执行的离线事务验证
 
-沿用 [Node 测试入口](../../node/README.md#开发验证)和原有临时 Store、合成凭据及受控退出点。在仓库根目录运行定向测试。
+沿用 [Node 测试入口](../../node/README.md#开发验证)和原有临时 Store、合成凭据及受控退出点。以下保留原批次在仓库根目录的定向命令。执行须遵守[当前状态](../status/current.md)与当次授权。
 
 ```bash
 RUSTUP_AUTO_INSTALL=0 CARGO_TARGET_DIR="$PWD/.cache/node/target" \
@@ -38,7 +44,7 @@ RUSTUP_AUTO_INSTALL=0 CARGO_TARGET_DIR="$PWD/.cache/node/target" \
 
 ## Linux ARM64 接线准入
 
-本清单对照[有线传输依赖候选](../architecture/node-bounded-ingress.md#有线传输依赖候选)与[故障注入](../architecture/node-bounded-ingress.md#故障注入与证据)。目标为 Radxa ZERO 3E 2GB 三节点有线 HW1。首轮优先核对 Armbian `26.8.1` Debian 13 Minimal、vendor 内核 `6.1.115` 的镜像本体与签名。Radxa `rsdk-b1` 的版本与来源证据留在 BSP 记录。HW1 与 I5 宿主资源分别评审。见 [HW1 首轮评审](../hardware/hardware-validation-plan.md#首轮范围与镜像信任评审2026-11-08)、[BSP 记录](../hardware/hardware-validation-plan.md#镜像与接口版本证据2026-10-24)和 [I5 宿主资源门](sw-g4-synthetic-i5-linux-host-assessment.md)。
+本清单对照[有线传输依赖候选](../architecture/node-bounded-ingress.md#有线传输依赖候选)与[故障注入](../architecture/node-bounded-ingress.md#故障注入与证据)。目标为 Radxa ZERO 3E 2GB 三节点有线 HW1。固定 Armbian `26.8.1` Debian 13 Minimal、vendor 内核 `6.1.115` 的[验签与静态核对](../hardware/hw1-armbian-image-verification.md#静态兼容性核对结果2026-11-15)已有记录。实际交付、引导与恢复见 [HW-G1 评审](../hardware/hw1-hw-g1-review.md#下一批交付与裁决2026-11-15)。下表末列保留 11 月 8 日原判定。Radxa `rsdk-b1` 的[历史依据](../hardware/hardware-validation-plan.md#镜像与接口版本证据2026-10-24)和 [I5 宿主资格](sw-g4-synthetic-i5-linux-host-assessment.md)均不能替代当前实板验收。
 
 | 检查项 | 进入实际验证前绑定的输入 | 实际证据与通过条件 | 2026-11-08 判定 |
 | --- | --- | --- | --- |
@@ -49,7 +55,7 @@ RUSTUP_AUTO_INSTALL=0 CARGO_TARGET_DIR="$PWD/.cache/node/target" \
 | 可信时间、停止与维护时限 | 可核验 boot 来源、同 boot 时钟与可信 UTC 区间来源和误差，明确握手、TLS 滞留、空闲及关闭的不同截止，给出轮转与停机硬界限和观测点 | 休眠、回退、半帧沉默和持续可读下，记录从首个可交付字节、读前读后复核到撤销/停止受理的时间。验证 9999 / 10000 / 10001 ms 组装边界。注入证书有效期与可信 UTC 区间边界以及读写检查后被抢占的延迟；到期或失信时拒绝迟到提交和新字节 | 只有手动 Clock 和逻辑期限，可信时间来源和最坏单步证据待验证 |
 | 原连接关闭与回收 | 确认 `Closing` 的原实例标识、最后本地 I/O 所有者、待发输出和 worker 租约归属，给出 I/O 退出/Join 的硬时限 | 在 TLS 输出尚未交给 socket 时撤销，确认不刷新该输出。分别注入 EOF、TLS 截断、关闭超时、同凭据重连、FD 复用和迟到回调。旧 socket 实际释放及相关任务 Join 后才确认原实例；不确定时保留额度并拒绝替代。核对同 boot 重开事实与全局停机的短写、租约、Join、SQLite/锁释放 | 有逻辑短写、关闭与重开证据，实际 I/O 和 Join 待验证 |
 
-实际记录须附 revision、环境和配额、触发点、单调时间线、状态/计数、退出码、未回收资源及归还方式。由所有者分别确认台架和运行授权，维护者核对适配与资源合同，评审者逐项复核证据；当前无可提交实际接线评审的完整证据。失败停在对应入口，保留原因与未归还资源，隔离该运行根，清理仅限后续执行包批准的精确对象。预算、镜像、可信时间和关闭缺口仍阻止真实接线，本清单不授权采购、刷写、启动、安装或候选执行。
+实际记录须附 revision、环境和配额、触发点、单调时间线、状态/计数、退出码、未回收资源及归还方式。由所有者分别确认台架和运行授权，维护者核对适配与资源合同，评审者逐项复核证据；当前无可提交实际接线评审的完整证据。失败停在对应入口，保留原因与未归还资源，隔离该运行根，清理仅限后续执行包批准的精确对象。实际交付、镜像上板、可信时间和关闭证据缺口仍阻止真实接线，本清单不授权采购、刷写、启动、安装或候选执行。
 
 ## I5 与 P0 证据对照（2026-11-15）
 
@@ -76,10 +82,20 @@ RUSTUP_AUTO_INSTALL=0 CARGO_TARGET_DIR="$PWD/.cache/node/target" \
 | 端到端安全及 B 可见性 | Node 用合成凭据与准备好的安全 blob/证明覆盖准入、撤销和事务。SW-G2 仅有固定候选依赖与许可证处置记录 | 固定候选和新依赖图获审后执行 [SEC-01–06](#实际安全用例)及 [SW-V3](sw-g3-deterministic-validation-design.md#sw-v3e2ee-候选共用负例)。A/C 实际配对并建立会话，受测消息仅在目的端 C 完成接收交付。B 无 A/C 会话材料，须实际尝试解密失败，核查其允许可见字段、文件、日志和内存证据，并独立验证合法送达证明及篡改、重放、并发建组/分区、回滚等负例。待 SW-G2、候选/产物、平台和执行授权 | 安全评审接受证据，独立验证评审复核实际结果 |
 | 证据可追溯及独立复核 | SW-V0 有独立校验和复核，I4 与 I5-I 有版本化事实、校验、归一化及伪造负例 | 实际取证每次绑定 revision 与产物、A/B/C 身份和端口、profile/version/seed、故障位置/命中、单调事件、预期与禁止断言、退出码、残留及摘要。由未执行该轮的复核者从原始事实复算断言并记录判定，保留失败、无效和未运行用例。证据仅含合成别名与脱敏事实。缺环境或故障命中证据时按原规则判 `INVALID` | 执行者收集，独立验证评审复核。所有者确认评审人员 |
 
-P0 的产品出口另有 [HW2 单节点交互](../hardware/hardware-validation-plan.md#hw2单节点交互与电源-demo)和获准的本地 Web 访问。需核对设备本机收发文字、可见的待发/已送达/失败/重试状态、手机缺席时的操作以及获准 Mac/手机本地访问。当前离线库与 headless 路径仅提供状态机输入，产品与系统评审按实际交互结果裁决。
+P0 的产品出口另有 [HW2 单节点交互](../hardware/hardware-validation-plan.md#hw2单节点交互与电源-demo)和获准的本地 Web 访问。需核对[设备独立操作](../mobile/companion-app.md#设备独立操作最低集)、区分排队/中继接纳/已送达/失败的界面、断连重查与重试幂等，以及获准 Mac/手机本地访问。当前离线库与 headless 路径仅提供状态机输入，产品与系统评审按实际交互结果裁决。
 
 ### 复用裁决与剩余入口
 
-- I5-R 仍按[原资源隔离合同](sw-g4-synthetic-i5-resource-isolation.md#本轮决定与交付)等待合格宿主。实际独占 daemon、TCP、隔离网络、独立持久卷、宿主及运行写入硬边界和精确残留仍需取证。通用开发 VM 与 HW1 台架各有用途，I5 宿主资格与 768 MiB 上限须独立通过。
+- I5-R 仍按[原资源隔离合同](sw-g4-synthetic-i5-resource-isolation.md#本轮决定与交付)等待合格宿主。实际独占 daemon、TCP、隔离网络、独立持久卷、宿主及运行写入硬边界和精确残留仍需取证。日常开发使用本机 macOS，HW1 负责有线实板验证，I5 宿主资格与 768 MiB 上限须独立通过。
 - HW1 基础验收可在自身前置及授权满足时推进。真实 Node 接线仍需固定 ARM64 产物与逐跳适配层、可信时间、硬资源/时限及关闭前置。实际 E2EE 与证明验收另需安全路线、候选依赖图和执行授权。
 - 正式 `SW-V1/V2` 全矩阵及 `SW-V3` 仍待各自前置和执行。表中已有结果供复用评审。若拟以 HW1 证据覆盖某项原软件义务，提交对应 profile/断言、故障落点、版本、重复与原始证据差异，由对应评审者接受后才更新该项状态。
+
+## 文字长度与证据
+
+| 测量对象 | 现有依据 | 可判定范围 |
+| --- | --- | --- |
+| Node 首批正文 | [模型校验](../../node/src/model.rs)与[数据 envelope](../protocol/node-data-envelope.md#范围与已接受约束) | 非空 UTF-8 正文最多 4096 字节。完整 frame 另有 64 KiB 限额。首批按原边界验收，超限明确拒绝，禁止静默截断 |
+| Go 合成载荷 | [SW-G3 修订 2 评审](sw-g3-revision-2-review.md)中的 16 KiB 用例 | 用于验证设计与负载对照，不能证明 Node 接纳等长正文、真实加密或无线送达 |
+| 产品正文 | [Reach](field-validation-plan.md#reach文字)和 [View 并发文字](field-validation-plan.md#view实时视频) | Reach 要在合法配置、室外视距、1 km 单跳下，单列 16 KiB 正文加密后 10 秒内获得端到端确认的比例，目标至少 99%。View 按视频负载另测 |
+
+首批台架可在原上限内取证。覆盖产品目标前须单独评审协议版本、编码与加密开销、内存和持久化配额，补测边界值、超限拒绝、重试及失败恢复。不得用多条短消息的成功率代替单条正文结果。
