@@ -44,6 +44,7 @@
 | `CODE_OF_CONDUCT.md` | 协作行为和执行边界 |
 | `SECURITY.md` | 私下漏洞报告、安全问题范围和披露方式 |
 | `.editorconfig` / `.gitattributes` / `.gitignore` | 编码、换行、二进制和本地状态边界 |
+| `.radish-assets/`、`.radish-size/`、`.radish-layout/` | 家族共享的二进制资产、单文件体量与目录结构门禁（`layout-policy/v1`；暂停期对 `tools/t0/*` 与 `tools/spikes/*` 登记有界例外，恢复开发后按退出条件收口） |
 | `scripts/check-repo.*` | 无第三方依赖的本地与 CI 仓库基线 |
 | `.github/ISSUE_TEMPLATE/` | 缺陷与提案结构，安全问题分流 |
 | `.github/PULL_REQUEST_TEMPLATE.md` | 影响面、证据、验证、风险和回流记录 |
@@ -123,6 +124,7 @@ PR 审查验证实现是否满足已声明规范，不替代对规范本身、�
 - Ruleset、workflow、聚合 context 和 Action SHA 固定契约；
 - 本地或 PR diff 空白检查；
 - PR 提交范围的 Conventional Commits；
+- 仓库目录结构与有界过渡例外审计（`bash .radish-layout/check.sh --audit`）；
 - 仓库文档中意外出现的本机绝对路径。
 
 已有工具也需要行为验证，不以生产技术栈尚未冻结为由无限延后；后续组件应按职责逐步加入聚合，而不把所有逻辑塞进一个难定位的 job：

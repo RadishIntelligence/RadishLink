@@ -41,6 +41,9 @@ jobs:
           RADISH_SIZE_BASE: ${{ github.event.pull_request.base.sha }}
           RADISH_SIZE_HEAD: ${{ github.event.pull_request.head.sha }}
         run: bash .radish-size/check.sh --range "$RADISH_SIZE_BASE" "$RADISH_SIZE_HEAD"
+      - name: Check repository layout policy
+        shell: bash
+        run: bash .radish-layout/check.sh --audit
 
       - name: Setup Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0

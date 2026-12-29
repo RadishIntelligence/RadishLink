@@ -24,6 +24,8 @@ REQUIRED_FILES = (
     ".editorconfig",
     ".gitattributes",
     ".gitignore",
+    ".radish-layout/check.sh",
+    ".radish-layout/policy.tsv",
     ".github/ISSUE_TEMPLATE/bug-report.yml",
     ".github/ISSUE_TEMPLATE/change-proposal.yml",
     ".github/ISSUE_TEMPLATE/config.yml",
@@ -114,6 +116,8 @@ TEXT_NAMES = {
     ".editorconfig",
     ".gitattributes",
     ".gitignore",
+    ".radish-layout/check.sh",
+    ".radish-layout/policy.tsv",
     "Dockerfile",
     "LICENSE",
     "Makefile",
@@ -506,6 +510,7 @@ def check_workflow_contract(errors: list[str]) -> None:
         "T0_OFFLINE_TESTS_RESULT: ${{ needs.t0-offline-tests.result }}",
         "OFFLINE_SCRIPT_CHECKS_RESULT: ${{ needs.offline-script-checks.result }}",
         "persist-credentials: false",
+        "bash .radish-layout/check.sh --audit",
         "./scripts/check-repo.sh --base-ref",
     )
     for fragment in required_fragments:
