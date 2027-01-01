@@ -1,5 +1,5 @@
 # Radish repository layout policy
-version	1.0.0
+version	1.0.1
 baseline	ccb5c4e8a23ce1bafbeb0e2de9538b58835bb6bd
 allow	stage-or-probe-code-dir	tools/t0/*	PAUSED awaiting HW1 hardware; rename tools/t0 to tools/sim-harness and sync CI/scripts after resuming development
 allow	stage-or-probe-code-dir	tools/spikes/*	PAUSED while SW-G2 legal review remains open; archive unselected openmls spikes and retire tools/spikes after SW-G2 closes upon resuming development
