@@ -1,5 +1,7 @@
 ---
 maintenance: living
+projectLifecycle: paused
+lifecycleNote: 因 HW1 三节点硬件到货与 SW-G2 许可阻塞暂缓功能与硬件批次，并非整仓只读；治理同步、文档维护与缺陷修复照常推进
 ---
 
 # RadishLink 当前状态
